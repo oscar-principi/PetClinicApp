@@ -3,8 +3,6 @@
 #include "Consultas.h"
 
 class ConsultasArchivo : public Archivo{
-private:
-    const char* _fileName;
 
 public:
     ConsultasArchivo();

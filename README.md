@@ -2,6 +2,29 @@ PetClinic App 🐾 App Consola-Escritorio
 
 Sistema integral para la gestión de clínicas veterinarias. Desarrollada como Proyecto Final Integrador para la materia Programación II. Esta aplicación permite administrar el flujo completo de una veterinaria, desde el registro de pacientes hasta la generación de reportes detallados, la solicitud de turnos, utilizando un sistema de persistencia basado en archivos.
 
+## Cómo ejecutarlo (Linux)
+
+Requiere `g++` y `make`, y una terminal de al menos 110 columnas por 35 filas.
+
+```bash
+make run       # compila y ejecuta en la terminal actual
+make ventana   # compila y abre la app en una ventana nueva de QTerminal
+```
+
+Con `PETCLINIC_SIN_SPLASH=1 make run` arranca directo en el menú.
+
+En Windows se puede abrir `PetClinicApp.slnx` con Visual Studio.
+
+Los datos (`.dat` y `.bak`) se guardan en `PetClinicApp/` y no se suben al repositorio.
+
+## Versiones
+
+El número está en el archivo `VERSION`. Cuando llega a `main` un número nuevo, GitHub Actions crea el tag y el release.
+
+## Autores
+
+Abraham Meza, Isaias Dabalos y Oscar Principi.
+
 📋 Funcionalidades
 Gestión ABML (CRUD): Control total de Mascotas, Dueños, Veterinarios y Consultas.
 

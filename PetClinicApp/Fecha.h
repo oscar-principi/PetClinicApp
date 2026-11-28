@@ -13,9 +13,11 @@ public:
     Fecha();
 
     std::string mostrarFecha();
+    std::string texto();   // dd/mm/aaaa
     bool cargarFecha();
     bool esFechaValida(int dia, int mes, int anio);
     bool esBisiesto(int anio);
+    bool esPosteriorAHoy();
     bool operator==(Fecha fecha);
 
     void setDia(int dia);

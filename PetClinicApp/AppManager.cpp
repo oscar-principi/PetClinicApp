@@ -1,4 +1,6 @@
+#include "Entrada.h"
 #include <string>
+#include "Consola.h"
 #include <iostream>
 #include <cstring>
 #include "AppManager.h"
@@ -19,7 +21,7 @@ void AppManager::menuPrincipal(){
     //interfaz.establecerColorFondo(9);
     interfaz.establecerColorTexto(15);
     do{
-            system("cls");
+            consola::limpiarPantalla();
             interfaz.mostrarTitulo();
             interfaz.moverCursor(30, 15);
             cout << "-------- MENU PRINCIPAL --------" << endl;
@@ -46,44 +48,46 @@ void AppManager::menuPrincipal(){
             interfaz.moverCursor(30, 26);
             cout << "Opcion: " << endl;
             interfaz.moverCursor(38, 26);
-            cin >> opcion;
+            opcion = entrada::leerOpcion();
 
             switch(opcion){
             case 1:
-                system("cls");
+                consola::limpiarPantalla();
                 clienteManager.menu();
                 break;
             case 2:
-                system("cls");
+                consola::limpiarPantalla();
                 mascotaManager.menu();
                 break;
             case 3:
-                system("cls");
+                consola::limpiarPantalla();
                 veterinarioManager.menu();
                 break;
             case 4:
-                system("cls");
+                consola::limpiarPantalla();
                 consultasManager.menu();
                 break;
             case 5:
-                system("cls");
+                consola::limpiarPantalla();
                 menuConfiguracion();
                 break;
             case 6:
-                system("cls");
+                consola::limpiarPantalla();
                 managerReporte.menuReporte();
                 break;
             case 0:
-                system("cls");
+                consola::limpiarPantalla();
                 interfaz.mostrarTitulo();
                 interfaz.moverCursor(45, 20);
                 cout << "Gracias por utilizar la aplicacion!" << endl;
                 break;
             default:
-                system("cls");
+                consola::limpiarPantalla();
                 break;
             }
-            system("pause");
+            if(opcion == 0){
+                consola::pausar();
+            }
     }while(opcion != 0);
 
 }
@@ -96,6 +100,7 @@ void AppManager::menuConfiguracion(){
     interfaz.mostrarTitulo();
 
     do{
+        consola::limpiarPantalla();
         interfaz.mostrarTitulo();
         interfaz.moverCursor(30, 15);
         cout << "--------- MENU CONFIGURACION -------" << endl;
@@ -134,65 +139,63 @@ void AppManager::menuConfiguracion(){
         interfaz.moverCursor(30, 32);
         cout << "Opcion: " << endl;
         interfaz.moverCursor(38, 32);
-        cin >> opcion;
+        opcion = entrada::leerOpcion();
 
         switch(opcion){
         case 1:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.copiaSeguridadMascotaBK();
             break;
         case 2:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.listarCopiaSeguridadMascotaBK();
             break;
         case 3:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.restaurarArchivoMascotaBK();
             break;
         case 4:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.copiaSeguridadClienteBK();
             break;
         case 5:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.listarCopiaSeguridadClienteBK();
             break;
         case 6:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.restaurarArchivoClienteBK();
             break;
         case 7:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.copiaSeguridadVeterinarioBK();
             break;
         case 8:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.listarCopiaSeguridadVeterinarioBK();
             break;
         case 9:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.restaurarArchivoVeterinarioBK();
             break;
         case 10:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.copiaSeguridadConsultaBK();
             break;
         case 11:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.listarCopiaSeguridadConsultaBK();
             break;
         case 12:
-            system("cls");
+            consola::limpiarPantalla();
             configuracion.restaurarArchivoConsultaBK();
             break;
         case 0:
-            system("cls");
-            menuPrincipal();
+            consola::limpiarPantalla();
+            break;
         default:
-            system("cls");
-            menuConfiguracion();
+            consola::limpiarPantalla();
             break;
         }
-        system("pause");
     }while(opcion!=0);
 }

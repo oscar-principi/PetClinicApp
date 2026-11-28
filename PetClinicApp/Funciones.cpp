@@ -3,9 +3,7 @@
 void cargarCadena(char *palabra, int tamano){
     int i = 0;
 
-    fflush(stdin);
-
-    for (i=0; i<tamano; i++){
+    for (i=0; i<tamano-1; i++){
         palabra[i]= std::cin.get();
 
         if (palabra[i]=='\n'){
@@ -14,6 +12,4 @@ void cargarCadena(char *palabra, int tamano){
     }
 
     palabra[i]='\0';
-
-    fflush(stdin);
 }

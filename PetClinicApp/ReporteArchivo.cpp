@@ -1,3 +1,4 @@
+#include <vector>
 #include <iostream>
 #include "Interfaz.h"
 #include "Reporte.h"
@@ -30,55 +31,48 @@ float ReporteArchivo::totalFacturadoMensual(int mes){
     }
     return total;
 }
-void ReporteArchivo::veterinarioConMasAtenciones(){
+void ReporteArchivo::veterinarioConMasAtenciones(int mes){
     Interfaz interfaz;
-    Veterinario veterinario;
-    Veterinario *pVeterinario = nullptr;
-    int *cantidadConsultasPorVeterinario = nullptr;
     VeterinarioArchivo archVeterinario;
-    Consultas turno;
     ConsultasArchivo archTurno;
-    int cantidadRegistrosVeterinarios;
-    int cantidadRegistrosTurnos;
+    int cantidadVeterinarios = archVeterinario.getCantidadRegistros();
+    int cantidadTurnos = archTurno.getCantidadRegistros();
 
+    vector<int> atenciones(cantidadVeterinarios, 0);
+    int maximo = 0;
 
-    cantidadRegistrosTurnos = archTurno.getCantidadRegistros();
-    cantidadRegistrosVeterinarios = archVeterinario.getCantidadRegistros();
+    for(int i = 0; i < cantidadVeterinarios; i++){
+        Veterinario veterinario = archVeterinario.leer(i);
+        if(!veterinario.getEstado()){
+            continue;
+        }
+        for(int j = 0; j < cantidadTurnos; j++){
+            Consultas turno = archTurno.leer(j);
+            if(turno.getEstado() && turno.getLegajoVeterinarioAsignado() == veterinario.getLegajo()
+               && turno.getFechaHora().getFecha().getMes() == mes){
+                atenciones[i]++;
+            }
+        }
+        if(atenciones[i] > maximo){
+            maximo = atenciones[i];
+        }
+    }
 
-    pVeterinario = new Veterinario[cantidadRegistrosVeterinarios];
-    cantidadConsultasPorVeterinario = new int[cantidadRegistrosVeterinarios];
+    int fila = 20;
+    interfaz.moverCursor(30, fila++);
 
-    if( pVeterinario == nullptr || cantidadConsultasPorVeterinario == nullptr){
+    if(maximo == 0){
+        cout << "No hay consultas registradas en el mes " << mes << "." << endl;
         return;
     }
 
-    for(int i=0; i<cantidadRegistrosVeterinarios ; i++){///Almacena los veterinarios en el vector dinamico, y cuenta la cantidad de consultas por cada uno.
-        veterinario = archVeterinario.leer(i);
-        pVeterinario[i]=veterinario;
-
-        for(int j=0; j<cantidadRegistrosTurnos ; j++){
-            turno = archTurno.leer(j);
-
-            if(turno.getLegajoVeterinarioAsignado() == veterinario.getLegajo() && turno.getEstado() && veterinario.getEstado()){
-                cantidadConsultasPorVeterinario[i]++;
-            }
+    cout << "Mas consultas en el mes " << mes << ": " << maximo << endl;
+    for(int i = 0; i < cantidadVeterinarios; i++){   // si hay empate se muestran todos
+        if(atenciones[i] == maximo){
+            interfaz.moverCursor(30, fila++);
+            cout << "- " << archVeterinario.leer(i).getNombre() << endl;
         }
     }
-
-    int maxConsultas = -1;
-    int indexVeterinarioMax = -1;
-
-    for (int i = 0; i < cantidadRegistrosVeterinarios; i++) {///Algoritmo de busqueda del mayor
-        if (cantidadConsultasPorVeterinario[i] > maxConsultas) {
-            maxConsultas = cantidadConsultasPorVeterinario[i];
-            indexVeterinarioMax = i;
-        }
-    }
-    interfaz.moverCursor(30, 19);
-    cout<<"El veterinario con más consultas es: "<< pVeterinario[indexVeterinarioMax].getNombre()<<" || Cantidad consultas: "<<maxConsultas<<endl;
-
-    delete pVeterinario;
-    delete cantidadConsultasPorVeterinario;
 }
 void ReporteArchivo::duenioDeCadaMascota(){
     Mascota mascota;

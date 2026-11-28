@@ -44,6 +44,14 @@
 		<Unit filename="ClienteArchivo.h" />
 		<Unit filename="ClienteManager.cpp" />
 		<Unit filename="ClienteManager.h" />
+		<Unit filename="Consola.cpp" />
+		<Unit filename="Consola.h" />
+		<Unit filename="Entrada.cpp" />
+		<Unit filename="Entrada.h" />
+		<Unit filename="Tabla.cpp" />
+		<Unit filename="Tabla.h" />
+		<Unit filename="Splash.cpp" />
+		<Unit filename="Splash.h" />
 		<Unit filename="Configuracion.cpp" />
 		<Unit filename="Configuracion.h" />
 		<Unit filename="Consultas.cpp" />

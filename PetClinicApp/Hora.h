@@ -13,6 +13,7 @@ public:
     Hora();
 
     std::string mostrarHora();
+    std::string textoCorto();   // hh:mm
     bool cargarHora();
     bool esHoraValida(int hora, int minutos, int segundos);
 

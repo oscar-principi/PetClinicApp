@@ -136,6 +136,10 @@
     <ClCompile Include="Cliente.cpp" />
     <ClCompile Include="ClienteArchivo.cpp" />
     <ClCompile Include="ClienteManager.cpp" />
+    <ClCompile Include="Consola.cpp" />
+    <ClCompile Include="Entrada.cpp" />
+    <ClCompile Include="Tabla.cpp" />
+    <ClCompile Include="Splash.cpp" />
     <ClCompile Include="Configuracion.cpp" />
     <ClCompile Include="Consultas.cpp" />
     <ClCompile Include="ConsultasArchivo.cpp" />
@@ -163,6 +167,10 @@
     <ClInclude Include="Cliente.h" />
     <ClInclude Include="ClienteArchivo.h" />
     <ClInclude Include="ClienteManager.h" />
+    <ClInclude Include="Consola.h" />
+    <ClInclude Include="Entrada.h" />
+    <ClInclude Include="Tabla.h" />
+    <ClInclude Include="Splash.h" />
     <ClInclude Include="Configuracion.h" />
     <ClInclude Include="Consultas.h" />
     <ClInclude Include="ConsultasArchivo.h" />

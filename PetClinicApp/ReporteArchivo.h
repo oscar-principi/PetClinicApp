@@ -3,6 +3,6 @@
 class ReporteArchivo{
 public:
     float totalFacturadoMensual(int mes);
-    void veterinarioConMasAtenciones();
+    void veterinarioConMasAtenciones(int mes);
     void duenioDeCadaMascota();
 };

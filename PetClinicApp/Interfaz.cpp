@@ -1,4 +1,6 @@
+#include <cstdlib>
 #include "Interfaz.h"
+#include "Consola.h"
 #include "rlutil.h"
 
 void Interfaz::establecerColorTexto(int color) {
@@ -9,7 +11,7 @@ void Interfaz::establecerColorFondo(int color) {
 }
 
 char Interfaz::capturarTecla() {
-    return rlutil::getkey();
+    return consola::esperarTecla();
 }
 
 void Interfaz::moverCursor(int x, int y) {
@@ -17,7 +19,9 @@ void Interfaz::moverCursor(int x, int y) {
 }
 
 void Interfaz::fijarTamanoConsola() {
+#ifdef _WIN32
     system("mode con cols=102 lines=800");
+#endif
 }
 
 ///Con logo 2.00
@@ -37,9 +41,9 @@ void Interfaz::mostrarTitulo() {
     rlutil::locate(7, 13);
     std::cout << "                                                                         | |   | |    " << std::endl;
     rlutil::locate(7, 14);
-    std::cout << "                                                              V5.0.0     |_|   |_|    " << std::endl;
+    std::cout << "                                                              V8.1.0     |_|   |_|    " << std::endl;
     rlutil::locate(28, 35);
-    std::cout << (char)184 << " Abraham Meza | Isaias Dabalos | Oscar Principi ";
+    std::cout << "©" << " Abraham Meza | Isaias Dabalos | Oscar Principi ";
 }
 
 
