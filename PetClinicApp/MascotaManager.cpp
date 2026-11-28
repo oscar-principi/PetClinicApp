@@ -29,6 +29,35 @@ namespace {
         }
         return texto;
     }
+
+    // Dibujo de la especie a la izquierda y los datos a la derecha.
+    void ficha(Mascota mascota, int fila) {
+        Interfaz interfaz;
+        interfaz.moverCursor(1, fila);
+        interfaz.obtenerDibujoEspecie(mascota.getEspecie());
+        interfaz.moverCursor(23, fila + 1);
+        cout << "N.";
+        interfaz.moverCursor(23, fila + 3);
+        cout << mascota.getNumeroMascota();
+        interfaz.moverCursor(29, fila + 1);
+        cout << "Nombre";
+        interfaz.moverCursor(29, fila + 3);
+        cout << mascota.getNombre();
+        interfaz.moverCursor(50, fila + 1);
+        cout << "Especie";
+        interfaz.moverCursor(50, fila + 3);
+        cout << nombreEspecie(mascota.getEspecie());
+        interfaz.moverCursor(61, fila + 1);
+        cout << "Nacimiento";
+        interfaz.moverCursor(61, fila + 3);
+        cout << mascota.getAnioNacimiento().texto();
+        interfaz.moverCursor(74, fila + 1);
+        cout << "Cliente";
+        interfaz.moverCursor(74, fila + 3);
+        cout << tabla::columna(nombreCliente(mascota.getNumeroCliente()), 28);
+        interfaz.moverCursor(1, fila + 6);   // debajo del dibujo
+        cout << std::flush;
+    }
 }
 
 Mascota MascotaManager::crearMascota(){
@@ -106,36 +135,12 @@ Mascota MascotaManager::crearMascota(){
 
 void MascotaManager::mostrar(Mascota mascota){
     Interfaz interfaz;
-    int posY =20;
+    int posY = 20;
 
-    if (mascota.getEstado()){
-        cout << endl;
-        interfaz.moverCursor(1, posY++);
-        interfaz.obtenerDibujoEspecie(mascota.getEspecie()); // Cambiado a imprimir directamente
-        interfaz.moverCursor(16, posY);
-        cout << "Num. Mascota " ;
-        interfaz.moverCursor(20, posY+=2);
-        cout << mascota.getNumeroMascota() ;
-        interfaz.moverCursor(30, posY-=2);
-        cout << "Nombre " ;
-        interfaz.moverCursor(30, posY+=2);
-        cout << mascota.getNombre() ;
-        interfaz.moverCursor(40, posY-=2);
-        cout << "F. de Nacimiento ";
-        interfaz.moverCursor(40, posY+=2);
-        cout << mascota.getAnioNacimiento().mostrarFecha();
-        interfaz.moverCursor(60, posY-=2);
-        cout << "Num. de Cliente " ;
-        interfaz.moverCursor(65, posY+=2);
-        cout << mascota.getNumeroCliente() ;
-        interfaz.moverCursor(80, posY-=2);
-        cout << "Estado ";
-        interfaz.moverCursor(80, posY+=2);
-        interfaz.establecerColorTexto(2);
-        cout << (mascota.getEstado() ? "Disponible" : "No disponible");
-        interfaz.establecerColorTexto(15);
-
-    }else{
+    if (mascota.getEstado()) {
+        interfaz.mostrarTitulo();
+        ficha(mascota, posY);
+    } else {
         interfaz.moverCursor(30, 16);
         cout<<"La mascota no esta registrada."<<endl;
     }
@@ -201,18 +206,19 @@ void MascotaManager::listarMascotas() {
     }
 
     int total = activos.size();
-    int paginas = (total + tabla::FILAS_POR_PAGINA - 1) / tabla::FILAS_POR_PAGINA;
+    int paginas = (total + tabla::FICHAS_POR_PAGINA - 1) / tabla::FICHAS_POR_PAGINA;
 
     for (int i = 0; i < total; i++) {
-        if (i % tabla::FILAS_POR_PAGINA == 0) {
-            if (i > 0) {
-                tabla::siguientePagina();
+        int posicion = i % tabla::FICHAS_POR_PAGINA;
+        if (posicion == 0) {
+            if (i > 0 && !tabla::seguirFichas()) {
+                return;
             }
-            tabla::encabezado("LISTADO DE MASCOTAS", tabla::columna("N.", 5) + tabla::columna("Nombre", 20) + tabla::columna("Especie", 10) + tabla::columna("Nacimiento", 13) + tabla::columna("Cliente", 30), i / tabla::FILAS_POR_PAGINA + 1, paginas);
+            tabla::encabezadoFichas("LISTADO DE MASCOTAS", i / tabla::FICHAS_POR_PAGINA + 1, paginas);
         }
-        Mascota& registro = activos[i];
-        cout << "  " << tabla::columna(to_string(registro.getNumeroMascota()), 5) + tabla::columna(registro.getNombre(), 20) + tabla::columna(nombreEspecie(registro.getEspecie()), 10) + tabla::columna(registro.getAnioNacimiento().texto(), 13) + tabla::columna(nombreCliente(registro.getNumeroCliente()), 30) << endl;
+        ficha(activos[i], tabla::FILA_PRIMERA_FICHA + posicion * tabla::ALTO_FICHA);
     }
+    Interfaz().moverCursor(1, tabla::FILA_PRIMERA_FICHA + ((total - 1) % tabla::FICHAS_POR_PAGINA + 1) * tabla::ALTO_FICHA);
     cout << endl << "  Total: " << total << endl;
 }
 

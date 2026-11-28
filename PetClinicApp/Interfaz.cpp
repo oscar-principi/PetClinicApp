@@ -199,7 +199,7 @@ void Interfaz::obtenerDibujoEspecie(int especie) {
             std::cout << "  ===/_/-'\\_\\\n";
             rlutil::msleep(velocidad);
 
-            std::cout << "   ""     ""    ""\n";
+            std::cout << "   \"\"     \"\"    \"\"\n";
 
             break;
 

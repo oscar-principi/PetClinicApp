@@ -1,10 +1,16 @@
 #include <algorithm>
+#include <csignal>
 #include <cstdlib>
 #include <iostream>
 #include <string>
 #include "Consola.h"
 #include "Splash.h"
 #include "rlutil.h"
+
+#ifndef _WIN32
+#include <termios.h>
+#include <unistd.h>
+#endif
 
 using namespace std;
 
@@ -41,6 +47,24 @@ namespace {
             cout << string(string(PATITA[0]).size(), ' ');
         }
         cout << flush;
+    }
+
+#ifndef _WIN32
+    termios terminalOriginal;
+#endif
+
+    // Con Ctrl+C se restauran el cursor y los colores antes de salir.
+    void interrumpir(int) {
+#ifdef _WIN32
+        rlutil::showcursor();
+        rlutil::resetColor();
+#else
+        tcsetattr(STDIN_FILENO, TCSANOW, &terminalOriginal);
+        const char restaurar[] = "\033[?25h\033[0m\n";
+        ssize_t escrito = write(STDOUT_FILENO, restaurar, sizeof(restaurar) - 1);
+        (void)escrito;
+#endif
+        _Exit(130);
     }
 
     // Devuelve false si se tocó una tecla para saltear.
@@ -100,6 +124,10 @@ namespace splash {
         }
 
         consola::limpiarPantalla();
+#ifndef _WIN32
+        tcgetattr(STDIN_FILENO, &terminalOriginal);
+#endif
+        auto anterior = signal(SIGINT, interrumpir);
         rlutil::hidecursor();
 
         if (!animar()) {
@@ -107,5 +135,6 @@ namespace splash {
         }
 
         rlutil::showcursor();
+        signal(SIGINT, anterior);
     }
 }

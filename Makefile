@@ -4,7 +4,7 @@ SRC := $(wildcard PetClinicApp/*.cpp)
 HDR := $(wildcard PetClinicApp/*.h)
 BIN := build/petclinic
 
-.PHONY: all run ventana clean
+.PHONY: all run ventana datos clean
 
 all: $(BIN)
 
@@ -20,5 +20,11 @@ run: $(BIN)
 ventana: $(BIN)
 	setsid -f qterminal -w "$(CURDIR)/PetClinicApp" -e "$(CURDIR)/$(BIN)" >/dev/null 2>&1
 
+# Crea datos ficticios de ejemplo; no pisa los archivos que ya existen
+datos:
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -IPetClinicApp -o build/generar_datos tools/generar_datos.cpp $(filter-out PetClinicApp/main.cpp,$(SRC))
+	cd PetClinicApp && ../build/generar_datos
+
 clean:
-	rm -f $(BIN)
+	rm -f $(BIN) build/generar_datos

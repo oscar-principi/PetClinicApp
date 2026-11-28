@@ -1,0 +1,27 @@
+name: Compilación
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: make
+      - name: Generar datos de ejemplo
+        run: make datos
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Compilar con MSVC
+        run: msbuild PetClinicApp/PetClinicApp.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143

@@ -28,6 +28,17 @@ namespace tabla {
         cout << "  " << string(98, '-') << endl;
     }
 
+    void encabezadoFichas(const string& titulo, int pagina, int paginas) {
+        consola::limpiarPantalla();
+        cout << endl << "  === " << titulo << " ===   Pagina " << pagina << " de " << paginas << endl;
+        cout << "  " << string(98, '-') << endl;
+    }
+
+    bool seguirFichas() {
+        cout << endl << "  Cualquier tecla: pagina siguiente   |   0: volver al menu ";
+        return consola::esperarTecla() != '0';
+    }
+
     void siguientePagina() {
         cout << endl << "  Presione una tecla para ver la pagina siguiente . . . ";
         consola::esperarTecla();

@@ -12,6 +12,35 @@
 
 using namespace std;
 
+namespace {
+    // Dibujo del cliente a la izquierda y los datos a la derecha.
+    void ficha(Cliente cliente, int fila) {
+        Interfaz interfaz;
+        interfaz.moverCursor(1, fila);
+        interfaz.interfazCliente();
+        interfaz.moverCursor(18, fila + 1);
+        cout << "N.";
+        interfaz.moverCursor(18, fila + 3);
+        cout << cliente.getNumeroCliente();
+        interfaz.moverCursor(24, fila + 1);
+        cout << "Nombre";
+        interfaz.moverCursor(24, fila + 3);
+        cout << cliente.getNombre();
+        interfaz.moverCursor(45, fila + 1);
+        cout << "Telefono";
+        interfaz.moverCursor(45, fila + 3);
+        cout << cliente.getTelefono();
+        interfaz.moverCursor(64, fila + 1);
+        cout << "Email";
+        interfaz.moverCursor(64, fila + 3);
+        cout << cliente.getEmail();
+        interfaz.moverCursor(24, fila + 5);
+        cout << "Direccion: " << cliente.getDireccion();
+        interfaz.moverCursor(1, fila + 6);   // debajo del dibujo
+        cout << std::flush;
+    }
+}
+
 void ClienteManager::menu() {
     int opcion;
     Interfaz interfaz;
@@ -146,58 +175,32 @@ void ClienteManager::listarClientes() {
     }
 
     int total = activos.size();
-    int paginas = (total + tabla::FILAS_POR_PAGINA - 1) / tabla::FILAS_POR_PAGINA;
+    int paginas = (total + tabla::FICHAS_POR_PAGINA - 1) / tabla::FICHAS_POR_PAGINA;
 
     for (int i = 0; i < total; i++) {
-        if (i % tabla::FILAS_POR_PAGINA == 0) {
-            if (i > 0) {
-                tabla::siguientePagina();
+        int posicion = i % tabla::FICHAS_POR_PAGINA;
+        if (posicion == 0) {
+            if (i > 0 && !tabla::seguirFichas()) {
+                return;
             }
-            tabla::encabezado("LISTADO DE CLIENTES", tabla::columna("N.", 5) + tabla::columna("Nombre", 20) + tabla::columna("Telefono", 15) + tabla::columna("Email", 31) + tabla::columna("Direccion", 27), i / tabla::FILAS_POR_PAGINA + 1, paginas);
+            tabla::encabezadoFichas("LISTADO DE CLIENTES", i / tabla::FICHAS_POR_PAGINA + 1, paginas);
         }
-        Cliente& registro = activos[i];
-        cout << "  " << tabla::columna(to_string(registro.getNumeroCliente()), 5) + tabla::columna(registro.getNombre(), 20) + tabla::columna(registro.getTelefono(), 15) + tabla::columna(registro.getEmail(), 31) + tabla::columna(registro.getDireccion(), 27) << endl;
+        ficha(activos[i], tabla::FILA_PRIMERA_FICHA + posicion * tabla::ALTO_FICHA);
     }
+    Interfaz().moverCursor(1, tabla::FILA_PRIMERA_FICHA + ((total - 1) % tabla::FICHAS_POR_PAGINA + 1) * tabla::ALTO_FICHA);
     cout << endl << "  Total: " << total << endl;
 }
 
-void ClienteManager::mostrar(Cliente cliente) {
+void ClienteManager::mostrar(Cliente cliente){
     Interfaz interfaz;
-    int posY =20;
+    int posY = 20;
+
     if (cliente.getEstado()) {
         interfaz.mostrarTitulo();
-        interfaz.moverCursor(1, posY++);
-        interfaz.interfazCliente();
-        interfaz.moverCursor(14, posY);
-        cout << "N. Cliente";
-        interfaz.moverCursor(18, posY+=2);
-        cout << cliente.getNumeroCliente() << endl;
-        interfaz.moverCursor(28, posY-=2);
-        cout << "Nombre";
-        interfaz.moverCursor(25, posY+=2);
-        cout << cliente.getNombre() << endl;
-        interfaz.moverCursor(40, posY-=2);
-        cout << "Telefono";
-        interfaz.moverCursor(40, posY+=2);
-        cout << cliente.getTelefono() << endl;
-        interfaz.moverCursor(57, posY-=2);
-        cout << "Email";
-        interfaz.moverCursor(53, posY+=2);
-        cout << cliente.getEmail() << endl;
-        interfaz.moverCursor(80, posY-=2);
-        cout << "Direccion";
-        interfaz.moverCursor(77, posY+=2);
-        cout << cliente.getDireccion() << endl;
-        interfaz.moverCursor(95, posY-=2);
-        cout << "Estado";
-        interfaz.moverCursor(95, posY+=2);
-        cout << (cliente.getEstado() ? "Activo" : "Inactivo") << endl;
-
+        ficha(cliente, posY);
     } else {
-        interfaz.mostrarTitulo();
         interfaz.moverCursor(30, posY);
         cout << "El cliente esta inactivo" << endl;
-        interfaz.capturarTecla();
     }
 }
 
