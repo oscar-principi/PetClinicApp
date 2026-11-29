@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -76,6 +76,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -91,6 +92,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -104,6 +106,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -119,6 +122,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -127,69 +131,61 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\AppManager.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Archivo.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Cliente.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ClienteArchivo.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ClienteManager.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Configuracion.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Consultas.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ConsultasArchivo.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ConsultasManager.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Fecha.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\FechaHora.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Funciones.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Hora.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Interfaz.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\main.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Mascota.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\MascotaArchivo.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\MascotaManager.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Persona.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Reporte.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ReporteArchivo.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ReporteManager.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Veterinario.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\VeterinarioArchivo.cpp" />
-    <ClCompile Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\VeterinarioManager.cpp" />
+    <ClCompile Include="AppManager.cpp" />
+    <ClCompile Include="Archivo.cpp" />
+    <ClCompile Include="Cliente.cpp" />
+    <ClCompile Include="ClienteArchivo.cpp" />
+    <ClCompile Include="ClienteManager.cpp" />
+    <ClCompile Include="Configuracion.cpp" />
+    <ClCompile Include="Consultas.cpp" />
+    <ClCompile Include="ConsultasArchivo.cpp" />
+    <ClCompile Include="ConsultasManager.cpp" />
+    <ClCompile Include="Fecha.cpp" />
+    <ClCompile Include="FechaHora.cpp" />
+    <ClCompile Include="Funciones.cpp" />
+    <ClCompile Include="Hora.cpp" />
+    <ClCompile Include="Interfaz.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="Mascota.cpp" />
+    <ClCompile Include="MascotaArchivo.cpp" />
+    <ClCompile Include="MascotaManager.cpp" />
+    <ClCompile Include="Persona.cpp" />
+    <ClCompile Include="Reporte.cpp" />
+    <ClCompile Include="ReporteArchivo.cpp" />
+    <ClCompile Include="ReporteManager.cpp" />
+    <ClCompile Include="Veterinario.cpp" />
+    <ClCompile Include="VeterinarioArchivo.cpp" />
+    <ClCompile Include="VeterinarioManager.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\AppManager.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Archivo.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Cliente.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ClienteArchivo.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ClienteManager.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Configuracion.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Consultas.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ConsultasArchivo.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ConsultasManager.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Fecha.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\FechaHora.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Funciones.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Hora.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Interfaz.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Mascota.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\MascotaArchivo.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\MascotaManager.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Persona.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Reporte.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ReporteArchivo.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\ReporteManager.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\rlutil.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\Veterinario.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\VeterinarioArchivo.h" />
-    <ClInclude Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\VeterinarioManager.h" />
+    <ClInclude Include="AppManager.h" />
+    <ClInclude Include="Archivo.h" />
+    <ClInclude Include="Cliente.h" />
+    <ClInclude Include="ClienteArchivo.h" />
+    <ClInclude Include="ClienteManager.h" />
+    <ClInclude Include="Configuracion.h" />
+    <ClInclude Include="Consultas.h" />
+    <ClInclude Include="ConsultasArchivo.h" />
+    <ClInclude Include="ConsultasManager.h" />
+    <ClInclude Include="Fecha.h" />
+    <ClInclude Include="FechaHora.h" />
+    <ClInclude Include="Funciones.h" />
+    <ClInclude Include="Hora.h" />
+    <ClInclude Include="Interfaz.h" />
+    <ClInclude Include="Mascota.h" />
+    <ClInclude Include="MascotaArchivo.h" />
+    <ClInclude Include="MascotaManager.h" />
+    <ClInclude Include="Persona.h" />
+    <ClInclude Include="Reporte.h" />
+    <ClInclude Include="ReporteArchivo.h" />
+    <ClInclude Include="ReporteManager.h" />
+    <ClInclude Include="rlutil.h" />
+    <ClInclude Include="Veterinario.h" />
+    <ClInclude Include="VeterinarioArchivo.h" />
+    <ClInclude Include="VeterinarioManager.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\clientes.dat" />
-    <None Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\consultas.bak" />
-    <None Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\mascotas.bak" />
-    <None Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\mascotas.dat" />
-    <None Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\proyectoFilnalV5.0.0Prueba.cbp" />
-    <None Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\proyectoFilnalV5.0.0Prueba.depend" />
-    <None Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\proyectoFilnalV5.0.0Prueba.layout" />
-    <None Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\veterinarios.bak" />
-    <None Include="..\..\..\..\OneDrive\Escritorio\Pet-Clinic-App\ProyectoFinalLabo-main\ProyectoFinalLabo-I\Pet-Clinic-AppV.8.0.0\veterinarios.dat" />
+    <None Include="proyectoFilnalV5.0.0Prueba.cbp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

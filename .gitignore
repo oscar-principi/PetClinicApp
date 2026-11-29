@@ -18,3 +18,11 @@ CMakeCache.txt
 
 # Otros
 *.log
+
+# Datos locales (pueden tener datos personales)
+*.dat
+*.bak
+
+# Code::Blocks
+*.depend
+*.layout
