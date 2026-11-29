@@ -15,7 +15,7 @@
 using namespace std;
 
 
-float ReporteArchivo::totalFacturadoMensual(int mes){
+float ReporteArchivo::totalFacturadoMensual(int mes, int anio){
     float total = 0;
     int cantidadRegistrosTurnos;
     Consultas turno;
@@ -25,13 +25,13 @@ float ReporteArchivo::totalFacturadoMensual(int mes){
 
     for(int i=0; i<cantidadRegistrosTurnos; i++){
         turno = archTurno.leer(i);
-        if(mes==turno.getFechaHora().getFecha().getMes() && turno.getEstado()){
+        if(mes==turno.getFechaHora().getFecha().getMes() && anio==turno.getFechaHora().getFecha().getAnio() && turno.getEstado()){
             total += turno.getImporte();
         }
     }
     return total;
 }
-void ReporteArchivo::veterinarioConMasAtenciones(int mes){
+void ReporteArchivo::veterinarioConMasAtenciones(int mes, int anio){
     Interfaz interfaz;
     VeterinarioArchivo archVeterinario;
     ConsultasArchivo archTurno;
@@ -49,7 +49,8 @@ void ReporteArchivo::veterinarioConMasAtenciones(int mes){
         for(int j = 0; j < cantidadTurnos; j++){
             Consultas turno = archTurno.leer(j);
             if(turno.getEstado() && turno.getLegajoVeterinarioAsignado() == veterinario.getLegajo()
-               && turno.getFechaHora().getFecha().getMes() == mes){
+               && turno.getFechaHora().getFecha().getMes() == mes
+               && turno.getFechaHora().getFecha().getAnio() == anio){
                 atenciones[i]++;
             }
         }
@@ -58,15 +59,15 @@ void ReporteArchivo::veterinarioConMasAtenciones(int mes){
         }
     }
 
-    int fila = 20;
+    int fila = 21;
     interfaz.moverCursor(30, fila++);
 
     if(maximo == 0){
-        cout << "No hay consultas registradas en el mes " << mes << "." << endl;
+        cout << "No hay consultas registradas en " << mes << "/" << anio << "." << endl;
         return;
     }
 
-    cout << "Mas consultas en el mes " << mes << ": " << maximo << endl;
+    cout << "Mas consultas en " << mes << "/" << anio << ": " << maximo << endl;
     for(int i = 0; i < cantidadVeterinarios; i++){   // si hay empate se muestran todos
         if(atenciones[i] == maximo){
             interfaz.moverCursor(30, fila++);

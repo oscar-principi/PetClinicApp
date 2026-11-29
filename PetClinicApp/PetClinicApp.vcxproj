@@ -137,6 +137,7 @@
     <ClCompile Include="ClienteArchivo.cpp" />
     <ClCompile Include="ClienteManager.cpp" />
     <ClCompile Include="Consola.cpp" />
+    <ClCompile Include="Edicion.cpp" />
     <ClCompile Include="Entrada.cpp" />
     <ClCompile Include="Tabla.cpp" />
     <ClCompile Include="Splash.cpp" />
@@ -146,7 +147,6 @@
     <ClCompile Include="ConsultasManager.cpp" />
     <ClCompile Include="Fecha.cpp" />
     <ClCompile Include="FechaHora.cpp" />
-    <ClCompile Include="Funciones.cpp" />
     <ClCompile Include="Hora.cpp" />
     <ClCompile Include="Interfaz.cpp" />
     <ClCompile Include="main.cpp" />
@@ -168,6 +168,8 @@
     <ClInclude Include="ClienteArchivo.h" />
     <ClInclude Include="ClienteManager.h" />
     <ClInclude Include="Consola.h" />
+    <ClInclude Include="Texto.h" />
+    <ClInclude Include="Edicion.h" />
     <ClInclude Include="Entrada.h" />
     <ClInclude Include="Tabla.h" />
     <ClInclude Include="Splash.h" />
@@ -177,7 +179,6 @@
     <ClInclude Include="ConsultasManager.h" />
     <ClInclude Include="Fecha.h" />
     <ClInclude Include="FechaHora.h" />
-    <ClInclude Include="Funciones.h" />
     <ClInclude Include="Hora.h" />
     <ClInclude Include="Interfaz.h" />
     <ClInclude Include="Mascota.h" />
@@ -193,7 +194,7 @@
     <ClInclude Include="VeterinarioManager.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="proyectoFilnalV5.0.0Prueba.cbp" />
+    <None Include="PetClinicApp.cbp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

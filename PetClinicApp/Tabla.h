@@ -12,7 +12,7 @@ namespace tabla {
     std::string columna(const std::string& texto, int ancho);
     void encabezado(const std::string& titulo, const std::string& columnas, int pagina, int paginas);
     // Entre una página y otra espera una tecla.
-    void siguientePagina();
+    bool siguientePagina();
 
     void encabezadoFichas(const std::string& titulo, int pagina, int paginas);
     // Espera una tecla; devuelve false si se tocó 0 para volver al menú.

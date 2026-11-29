@@ -39,8 +39,7 @@ namespace tabla {
         return consola::esperarTecla() != '0';
     }
 
-    void siguientePagina() {
-        cout << endl << "  Presione una tecla para ver la pagina siguiente . . . ";
-        consola::esperarTecla();
+    bool siguientePagina() {
+        return seguirFichas();
     }
 }

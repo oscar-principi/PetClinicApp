@@ -8,11 +8,12 @@ private:
 
 public:
     void menu();
+    void buscarPorNombre();
     //Cliente crearCliente();
     void mostrar(Cliente cliente);
     void buscarCliente();
     void cargarCliente();
     void listarClientes();
     void eliminarCliente();
-    void modificarDireccionCliente();
+    void modificarCliente();
 };

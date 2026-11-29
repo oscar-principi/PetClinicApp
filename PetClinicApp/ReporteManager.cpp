@@ -17,6 +17,15 @@ namespace {
         }
         return mes;
     }
+
+    int pedirAnio() {
+        int anio = entrada::leerEntero();
+        while (anio < 1900 || anio > 2100) {
+            cout << "    Ingrese un anio entre 1900 y 2100: ";
+            anio = entrada::leerEntero();
+        }
+        return anio;
+    }
 }
 
 void ReporteManager::menuReporte(){
@@ -91,7 +100,10 @@ void ReporteManager::Reporte1(){
     cout << "Ingrese el mes que quiere consultar: ";
     mes = pedirMes();
     interfaz.moverCursor(30, 19);
-    cout<<reporte.getNombre()<< " || Mes: " << mes <<" || $"<<archReporte.totalFacturadoMensual(mes);
+    cout << "Ingrese el anio: ";
+    int anio = pedirAnio();
+    interfaz.moverCursor(30, 21);
+    cout<<reporte.getNombre()<< " || " << mes << "/" << anio <<" || $"<<static_cast<long>(archReporte.totalFacturadoMensual(mes, anio));
 }
 void ReporteManager::Reporte2(){
     ///NOMBRE VETERINARIO CON MAS ATENCIONES POR MES
@@ -107,10 +119,13 @@ void ReporteManager::Reporte2(){
     interfaz.moverCursor(30, 18);
     cout << "Ingrese el mes que quiere consultar: ";
     int mes = pedirMes();
+    interfaz.moverCursor(30, 19);
+    cout << "Ingrese el anio: ";
+    int anio = pedirAnio();
 
     ReporteArchivo archReporte;
 
-    archReporte.veterinarioConMasAtenciones(mes);
+    archReporte.veterinarioConMasAtenciones(mes, anio);
 }
 void ReporteManager::Reporte3(){
     ///DUEÑO DE CADA MASCOTA

@@ -33,6 +33,9 @@
     <ClCompile Include="Consola.cpp">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
+    <ClCompile Include="Edicion.cpp">
+      <Filter>Archivos de origen</Filter>
+    </ClCompile>
     <ClCompile Include="Entrada.cpp">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
@@ -58,9 +61,6 @@
       <Filter>Archivos de origen</Filter>
     </ClCompile>
     <ClCompile Include="FechaHora.cpp">
-      <Filter>Archivos de origen</Filter>
-    </ClCompile>
-    <ClCompile Include="Funciones.cpp">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
     <ClCompile Include="Hora.cpp">
@@ -122,6 +122,12 @@
     <ClInclude Include="Consola.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
+    <ClInclude Include="Texto.h">
+      <Filter>Archivos de encabezado</Filter>
+    </ClInclude>
+    <ClInclude Include="Edicion.h">
+      <Filter>Archivos de encabezado</Filter>
+    </ClInclude>
     <ClInclude Include="Entrada.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
@@ -147,9 +153,6 @@
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
     <ClInclude Include="FechaHora.h">
-      <Filter>Archivos de encabezado</Filter>
-    </ClInclude>
-    <ClInclude Include="Funciones.h">
       <Filter>Archivos de encabezado</Filter>
     </ClInclude>
     <ClInclude Include="Hora.h">
@@ -193,6 +196,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="proyectoFilnalV5.0.0Prueba.cbp" />
+    <None Include="PetClinicApp.cbp" />
   </ItemGroup>
 </Project>

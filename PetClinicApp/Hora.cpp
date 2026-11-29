@@ -35,6 +35,11 @@ bool Hora::esHoraValida(int hora, int minutos, int segundos){
     }
     return true;
 }
+void Hora::fijar(int hora, int minuto){
+    _hora = hora;
+    _minuto = minuto;
+    _segundo = 0;
+}
 bool Hora::cargarHora(){
     cout << "    Hora (0 a 23): ";
     int hora = entrada::leerEntero();

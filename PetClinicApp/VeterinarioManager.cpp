@@ -1,3 +1,4 @@
+#include "Edicion.h"
 #include "Entrada.h"
 #include "Tabla.h"
 #include <vector>
@@ -29,7 +30,13 @@ void VeterinarioManager::cargarVeterinario() {
     cout << "Numero de Legajo: " << legajo << endl;
 
     Persona persona;
-    persona.cargar();
+    try {
+        persona.cargar();
+    } catch (const entrada::Cancelado&) {
+        interfaz.moverCursor(30, 26);
+        cout << "Carga cancelada." << endl;
+        return;
+    }
 
     FechaHora fechaHora = FechaHora();
 
@@ -95,8 +102,8 @@ void VeterinarioManager::listarVeterinarios() {
 
     for (int i = 0; i < total; i++) {
         if (i % tabla::FILAS_POR_PAGINA == 0) {
-            if (i > 0) {
-                tabla::siguientePagina();
+            if (i > 0 && !tabla::siguientePagina()) {
+                return;
             }
             tabla::encabezado("LISTADO DE VETERINARIOS", tabla::columna("Legajo", 7) + tabla::columna("Nombre", 20) + tabla::columna("Telefono", 13) + tabla::columna("Email", 31) + tabla::columna("Direccion", 27), i / tabla::FILAS_POR_PAGINA + 1, paginas);
         }
@@ -188,54 +195,40 @@ void VeterinarioManager::eliminarVeterinario() {
     }
 }
 
-void VeterinarioManager::modificarTelefono() {
-    Interfaz interfaz;
-
-    int legajo, index;
-    Veterinario veterinario;
-
-    interfaz.mostrarTitulo();
-    interfaz.moverCursor(30, 16);
-
-    cout << "Ingrese el legajo del veterinario que desea modificar: ";
-    legajo = entrada::leerEntero();
-
+void VeterinarioManager::modificarVeterinario() {
     VeterinarioArchivo veterinarioArchivo;
-    index = veterinarioArchivo.buscar(legajo);
 
-    if (index != -1) {
-        veterinario = veterinarioArchivo.leer(index);
-        mostrar(veterinario);
+    cout << "    Legajo del veterinario a modificar (0 para cancelar): ";
+    int legajo = entrada::leerEntero();
+    if (legajo == 0) {
+        return;
+    }
 
-        interfaz.moverCursor(30, 29);
-        cout << "Desea modificar el Telefono? [1-SI] || [0-NO]: ";
-        int confirmacion;
-        confirmacion = entrada::leerSiNo();
+    int index = veterinarioArchivo.buscar(legajo);
+    if (index == -1 || !veterinarioArchivo.leer(index).getEstado()) {
+        cout << "    El veterinario no existe." << endl;
+        return;
+    }
 
-        if (confirmacion == 1) {
-            string telefono;
+    Veterinario veterinario = veterinarioArchivo.leer(index);
+    edicion::encabezado("MODIFICAR VETERINARIO " + to_string(legajo));
 
-            interfaz.mostrarTitulo();
-            interfaz.moverCursor(30, 30);
-            cout << "Ingrese el nuevo telefono: ";
-            telefono = entrada::leerTexto(19);
+    try {
+        veterinario.setNombre(edicion::texto("Nombre", veterinario.getNombre(), 19));
+        veterinario.setTelefono(edicion::texto("Telefono", veterinario.getTelefono(), 19));
+        veterinario.setEmail(edicion::texto("Email", veterinario.getEmail(), 29));
+        veterinario.setDireccion(edicion::texto("Direccion", veterinario.getDireccion(), 39));
+    } catch (const entrada::Cancelado&) {
+        cout << "    Modificacion cancelada." << endl;
+        return;
+    }
 
-            veterinario.setTelefono(telefono);
-
-            if (veterinarioArchivo.guardar(index, veterinario)) {
-                interfaz.moverCursor(30, 32);
-                cout << " El telefono se modifico correctamente!" << endl;
-            } else {
-                interfaz.moverCursor(30, 32);
-                cout << "No se pudo modificar el telefono." << endl;
-            }
-        } else {
-            interfaz.moverCursor(30, 32);
-            cout << "No se modifico el telefono." << endl;
-        }
+    if (!edicion::confirmarGuardado()) {
+        cout << "    No se guardaron los cambios." << endl;
+    } else if (veterinarioArchivo.guardar(index, veterinario)) {
+        cout << "    Veterinario modificado correctamente!" << endl;
     } else {
-        interfaz.moverCursor(30, 32);
-        cout << "El veterinario no existe." << endl;
+        cout << "    No se pudo modificar el veterinario." << endl;
     }
 }
 
@@ -258,7 +251,7 @@ void VeterinarioManager::menu() {
         interfaz.moverCursor(30, 19);
         cout << "3- LISTAR TODOS LOS VETERINARIOS" << endl;
         interfaz.moverCursor(30, 20);
-        cout << "4- MODIFICAR TELEFONO" << endl;
+        cout << "4- MODIFICAR VETERINARIO" << endl;
         interfaz.moverCursor(30, 21);
         cout << "5- ELIMINAR VETERINARIO" << endl;
         interfaz.moverCursor(30, 22);
@@ -287,7 +280,7 @@ void VeterinarioManager::menu() {
                 break;
             case 4:
                 consola::limpiarPantalla();
-                modificarTelefono();
+                modificarVeterinario();
                 break;
             case 5:
                 consola::limpiarPantalla();

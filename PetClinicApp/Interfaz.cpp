@@ -41,7 +41,7 @@ void Interfaz::mostrarTitulo() {
     rlutil::locate(7, 13);
     std::cout << "                                                                         | |   | |    " << std::endl;
     rlutil::locate(7, 14);
-    std::cout << "                                                              V8.1.0     |_|   |_|    " << std::endl;
+    std::cout << "                                                              V8.2.0     |_|   |_|    " << std::endl;
     rlutil::locate(28, 35);
     std::cout << "©" << " Abraham Meza | Isaias Dabalos | Oscar Principi ";
 }

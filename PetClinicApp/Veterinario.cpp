@@ -10,7 +10,7 @@ Veterinario::Veterinario() : Persona(){
 Veterinario::Veterinario(int legajo, const char* nombre, const char* telefono, const char* email, const char* direccion, FechaHora fechaHora, bool estado)
     : Persona(nombre, telefono, email, direccion, estado) {
     _legajo = legajo;
-    _fechaHora = FechaHora();
+    _fechaHora = fechaHora;
 }
 
 int Veterinario::getLegajo() {

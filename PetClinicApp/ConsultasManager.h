@@ -13,5 +13,5 @@ public:
     void cargarTurno();
     void listarTurnos();
     void eliminarTurno();
-    void modificarVeterinarioAsignado();
+    void modificarTurno();
 };

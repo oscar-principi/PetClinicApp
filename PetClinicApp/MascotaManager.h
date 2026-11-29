@@ -9,11 +9,12 @@ private:
 
 public:
     void menu();
+    void buscarPorNombre();
     Mascota crearMascota();
     void mostrar(Mascota mascota);
     void buscarMascota();
     void cargarMascota();
     void listarMascotas();
     void eliminarMascota();
-    void modificarFechaNacimiento();///Buscar otra modificacion y agragar un reporte a cada clase base
+    void modificarMascota();///Buscar otra modificacion y agragar un reporte a cada clase base
 };

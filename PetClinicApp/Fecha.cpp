@@ -35,6 +35,9 @@ Fecha::Fecha() {
 bool Fecha::cargarFecha(){
     cout << "    Dia: ";
     int dia = entrada::leerEntero();
+    if(dia == 0){
+        throw entrada::Cancelado();
+    }
     cout << "    Mes: ";
     int mes = entrada::leerEntero();
     cout << "    Anio: ";

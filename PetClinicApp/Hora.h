@@ -14,6 +14,7 @@ public:
 
     std::string mostrarHora();
     std::string textoCorto();   // hh:mm
+    void fijar(int hora, int minuto);   // admite 0, a diferencia de setHora y setMinuto
     bool cargarHora();
     bool esHoraValida(int hora, int minutos, int segundos);
 

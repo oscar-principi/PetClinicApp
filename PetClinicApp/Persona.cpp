@@ -5,7 +5,6 @@
 #include <cstring>
 #include "Interfaz.h"
 #include "Persona.h"
-#include "Funciones.h"
 
 using namespace std;
 
@@ -77,6 +76,8 @@ void Persona::cargar() {
     Interfaz interfaz;
 
     interfaz.mostrarTitulo();
+    interfaz.moverCursor(30, 25);
+    cout << "(escriba 0 para cancelar)";
     interfaz.moverCursor(30, 17);
     cout << "Ingrese nombre: ";
     setNombre(entrada::leerTexto(sizeof(_nombre) - 1));

@@ -14,5 +14,5 @@ public:
     void cargarVeterinario();
     void listarVeterinarios();
     void eliminarVeterinario();
-    void modificarTelefono();
+    void modificarVeterinario();
 };
