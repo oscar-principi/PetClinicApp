@@ -2,36 +2,31 @@
 <CodeBlocks_project_file>
 	<FileVersion major="1" minor="6" />
 	<Project>
-		<Option title="proyectoFilnalV5.0.0Prueba" />
-		<Option pch_mode="2" />
+		<Option title="PetClinicApp" />
 		<Option compiler="gcc" />
 		<Build>
 			<Target title="Debug">
-				<Option output="bin/Debug/proyectoFilnalV5" prefix_auto="1" extension_auto="1" />
+				<Option output="bin/Debug/PetClinicApp" prefix_auto="1" extension_auto="1" />
 				<Option object_output="obj/Debug/" />
 				<Option type="1" />
 				<Option compiler="gcc" />
 				<Compiler>
 					<Add option="-g" />
-					<Add directory="../Pet-Clinic-AppV.5.0.0" />
 				</Compiler>
 			</Target>
 			<Target title="Release">
-				<Option output="bin/Release/proyectoFilnalV5" prefix_auto="1" extension_auto="1" />
+				<Option output="bin/Release/PetClinicApp" prefix_auto="1" extension_auto="1" />
 				<Option object_output="obj/Release/" />
 				<Option type="1" />
 				<Option compiler="gcc" />
 				<Compiler>
 					<Add option="-O2" />
-					<Add directory="../Pet-Clinic-AppV.5.0.0" />
 				</Compiler>
-				<Linker>
-					<Add option="-s" />
-				</Linker>
 			</Target>
 		</Build>
 		<Compiler>
 			<Add option="-Wall" />
+			<Add option="-std=c++20" />
 			<Add option="-fexceptions" />
 		</Compiler>
 		<Unit filename="AppManager.cpp" />
@@ -44,22 +39,20 @@
 		<Unit filename="ClienteArchivo.h" />
 		<Unit filename="ClienteManager.cpp" />
 		<Unit filename="ClienteManager.h" />
-		<Unit filename="Consola.cpp" />
-		<Unit filename="Consola.h" />
-		<Unit filename="Entrada.cpp" />
-		<Unit filename="Entrada.h" />
-		<Unit filename="Tabla.cpp" />
-		<Unit filename="Tabla.h" />
-		<Unit filename="Splash.cpp" />
-		<Unit filename="Splash.h" />
 		<Unit filename="Configuracion.cpp" />
 		<Unit filename="Configuracion.h" />
+		<Unit filename="Consola.cpp" />
+		<Unit filename="Consola.h" />
 		<Unit filename="Consultas.cpp" />
 		<Unit filename="Consultas.h" />
 		<Unit filename="ConsultasArchivo.cpp" />
 		<Unit filename="ConsultasArchivo.h" />
 		<Unit filename="ConsultasManager.cpp" />
 		<Unit filename="ConsultasManager.h" />
+		<Unit filename="Edicion.cpp" />
+		<Unit filename="Edicion.h" />
+		<Unit filename="Entrada.cpp" />
+		<Unit filename="Entrada.h" />
 		<Unit filename="Fecha.cpp" />
 		<Unit filename="Fecha.h" />
 		<Unit filename="FechaHora.cpp" />
@@ -82,6 +75,11 @@
 		<Unit filename="ReporteArchivo.h" />
 		<Unit filename="ReporteManager.cpp" />
 		<Unit filename="ReporteManager.h" />
+		<Unit filename="Splash.cpp" />
+		<Unit filename="Splash.h" />
+		<Unit filename="Tabla.cpp" />
+		<Unit filename="Tabla.h" />
+		<Unit filename="Texto.h" />
 		<Unit filename="Veterinario.cpp" />
 		<Unit filename="Veterinario.h" />
 		<Unit filename="VeterinarioArchivo.cpp" />
@@ -89,8 +87,6 @@
 		<Unit filename="VeterinarioManager.cpp" />
 		<Unit filename="VeterinarioManager.h" />
 		<Unit filename="main.cpp" />
-		<Extensions>
-			<lib_finder disable_auto="1" />
-		</Extensions>
+		<Unit filename="rlutil.h" />
 	</Project>
 </CodeBlocks_project_file>

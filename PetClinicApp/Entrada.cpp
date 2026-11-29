@@ -35,6 +35,8 @@ namespace entrada {
                 cout << "    No puede quedar vacio. Intente de nuevo: ";
             } else if (texto.size() > maximo) {
                 cout << "    Maximo " << maximo << " caracteres. Intente de nuevo: ";
+            } else if (texto == "0") {
+                throw Cancelado();
             } else {
                 return texto;
             }

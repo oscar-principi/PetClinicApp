@@ -1,3 +1,5 @@
+#include "Edicion.h"
+#include "Texto.h"
 #include "Entrada.h"
 #include "Tabla.h"
 #include <vector>
@@ -58,6 +60,24 @@ namespace {
         interfaz.moverCursor(1, fila + 6);   // debajo del dibujo
         cout << std::flush;
     }
+
+    void mostrarFichas(vector<Mascota>& lista, const string& titulo) {
+        int total = lista.size();
+        int paginas = (total + tabla::FICHAS_POR_PAGINA - 1) / tabla::FICHAS_POR_PAGINA;
+
+        for (int i = 0; i < total; i++) {
+            int posicion = i % tabla::FICHAS_POR_PAGINA;
+            if (posicion == 0) {
+                if (i > 0 && !tabla::seguirFichas()) {
+                    return;
+                }
+                tabla::encabezadoFichas(titulo, i / tabla::FICHAS_POR_PAGINA + 1, paginas);
+            }
+            ficha(lista[i], tabla::FILA_PRIMERA_FICHA + posicion * tabla::ALTO_FICHA);
+        }
+        Interfaz().moverCursor(1, tabla::FILA_PRIMERA_FICHA + ((total - 1) % tabla::FICHAS_POR_PAGINA + 1) * tabla::ALTO_FICHA);
+        cout << endl << "  Total: " << total << endl;
+    }
 }
 
 Mascota MascotaManager::crearMascota(){
@@ -81,7 +101,7 @@ Mascota MascotaManager::crearMascota(){
     cout << "Numero de mascota " << numeroMascota << endl;
 
     interfaz.moverCursor(X, 17);
-    cout << "Ingrese nombre: ";
+    cout << "Ingrese nombre (0 para cancelar): ";
     nombre = entrada::leerTexto(19);
 
     do {
@@ -148,7 +168,13 @@ void MascotaManager::mostrar(Mascota mascota){
 
 void MascotaManager::cargarMascota(){
     MascotaArchivo mascotaArchivo;
-    Mascota mascota = crearMascota();
+    Mascota mascota;
+
+    try {
+        mascota = crearMascota();
+    } catch (const entrada::Cancelado&) {
+        mascota.setEstado(false);
+    }
 
     if(!mascota.getEstado()){
         cout << endl << "    Carga cancelada." << endl;
@@ -205,21 +231,7 @@ void MascotaManager::listarMascotas() {
         return;
     }
 
-    int total = activos.size();
-    int paginas = (total + tabla::FICHAS_POR_PAGINA - 1) / tabla::FICHAS_POR_PAGINA;
-
-    for (int i = 0; i < total; i++) {
-        int posicion = i % tabla::FICHAS_POR_PAGINA;
-        if (posicion == 0) {
-            if (i > 0 && !tabla::seguirFichas()) {
-                return;
-            }
-            tabla::encabezadoFichas("LISTADO DE MASCOTAS", i / tabla::FICHAS_POR_PAGINA + 1, paginas);
-        }
-        ficha(activos[i], tabla::FILA_PRIMERA_FICHA + posicion * tabla::ALTO_FICHA);
-    }
-    Interfaz().moverCursor(1, tabla::FILA_PRIMERA_FICHA + ((total - 1) % tabla::FICHAS_POR_PAGINA + 1) * tabla::ALTO_FICHA);
-    cout << endl << "  Total: " << total << endl;
+    mostrarFichas(activos, "LISTADO DE MASCOTAS");
 }
 
 void MascotaManager::eliminarMascota() {
@@ -267,56 +279,74 @@ void MascotaManager::eliminarMascota() {
     }
 }
 
-void MascotaManager::modificarFechaNacimiento() {
-    Interfaz interfaz;
-
-    int numeroMascota, index;
-    Mascota mascota;
-
-    interfaz.mostrarTitulo();
-    interfaz.moverCursor(30, 16);
-
-    cout << "Ingrese el numero de mascota que desea modificar: ";
-    numeroMascota = entrada::leerEntero();
-
-    index = _mascotaArchivo.buscar(numeroMascota);
-
-    if (index != -1) {
-        mascota = _mascotaArchivo.leer(index);
-        mostrar(mascota);
-         interfaz.moverCursor(30, 30);
-
-        cout << "¿Desea modificar la fecha de nacimiento? [1-SI] || [0-NO]: ";
-        int confirmacion;
-        confirmacion = entrada::leerSiNo();
-
-        consola::limpiarPantalla();
-
-        interfaz.mostrarTitulo();
-        interfaz.moverCursor(30, 16);
-
-        if (confirmacion == 1) {
-            Fecha nuevaFecha;
-            cout << "Ingrese la nueva fecha de nacimiento:" << endl;
-            while (!nuevaFecha.cargarFecha() || nuevaFecha.esPosteriorAHoy()) {
-                cout << "    Fecha invalida (no puede ser futura). Intente de nuevo." << endl;
-            }
-
-            mascota.setAnioNacimiento(nuevaFecha);
-
-            if (_mascotaArchivo.guardar(index, mascota)) {
-                cout << endl << "    La fecha de nacimiento se modifico correctamente!" << endl;
-            } else {
-                cout << endl << "    No se pudo modificar la fecha de nacimiento." << endl;
-            }
-        } else {
-             interfaz.moverCursor(30, 32);
-            cout << "No se modifico la fecha de nacimiento." << endl;
-        }
-    } else {
-         interfaz.moverCursor(30, 32);
-        cout << "La mascota no esta registrada." << endl;
+void MascotaManager::modificarMascota() {
+    cout << "    Numero de mascota a modificar (0 para cancelar): ";
+    int numeroMascota = entrada::leerEntero();
+    if (numeroMascota == 0) {
+        return;
     }
+
+    int index = _mascotaArchivo.buscar(numeroMascota);
+    if (index == -1 || !_mascotaArchivo.leer(index).getEstado()) {
+        cout << "    La mascota no esta registrada." << endl;
+        return;
+    }
+
+    Mascota mascota = _mascotaArchivo.leer(index);
+    edicion::encabezado("MODIFICAR MASCOTA " + to_string(numeroMascota));
+
+    try {
+        mascota.setNombre(edicion::texto("Nombre", mascota.getNombre(), 19));
+        cout << "    1 Perro  2 Gato  3 Ave  4 Roedor  5 Reptil  6 Pez  7 Exotico  8 Otro" << endl;
+        mascota.setEspecie(edicion::numero("Especie", mascota.getEspecie(),
+            [](int especie) { return especie >= 1 && especie <= 8; }, "Debe ser un numero entre 1 y 8."));
+        mascota.setAnioNacimiento(edicion::fecha("Fecha de nacimiento", mascota.getAnioNacimiento(), false));
+        mascota.setNumeroCliente(edicion::numero("Numero de cliente", mascota.getNumeroCliente(),
+            [](int numero) {
+                ClienteArchivo clientes;
+                int indice = clientes.buscar(numero);
+                return indice >= 0 && clientes.leer(indice).getEstado();
+            }, "El cliente no esta registrado."));
+    } catch (const entrada::Cancelado&) {
+        cout << "    Modificacion cancelada." << endl;
+        return;
+    }
+
+    if (!edicion::confirmarGuardado()) {
+        cout << "    No se guardaron los cambios." << endl;
+    } else if (_mascotaArchivo.guardar(index, mascota)) {
+        cout << "    Mascota modificada correctamente!" << endl;
+    } else {
+        cout << "    No se pudo modificar la mascota." << endl;
+    }
+}
+
+void MascotaManager::buscarPorNombre() {
+    cout << endl << "  Nombre o parte del nombre (0 para cancelar): ";
+    string buscado;
+    try {
+        buscado = entrada::leerTexto(19);
+    } catch (const entrada::Cancelado&) {
+        return;
+    }
+
+    MascotaArchivo archivo;
+    vector<Mascota> encontrados;
+    int cantidad = archivo.getCantidadRegistros();
+
+    for (int i = 0; i < cantidad; i++) {
+        Mascota registro = archivo.leer(i);
+        if (registro.getEstado() && texto::contiene(registro.getNombre(), buscado)) {
+            encontrados.push_back(registro);
+        }
+    }
+
+    if (encontrados.empty()) {
+        cout << endl << "  No se encontraron coincidencias." << endl;
+        return;
+    }
+
+    mostrarFichas(encontrados, "MASCOTAS ENCONTRADAS");
 }
 
 void MascotaManager::menu() {
@@ -337,18 +367,20 @@ void MascotaManager::menu() {
         interfaz.moverCursor(30, 19);
         cout << "3- LISTAR TODAS LAS MASCOTAS" << endl;
         interfaz.moverCursor(30, 20);
-        cout << "4- MODIFICAR FECHA DE NACIMIENTO" << endl;
+        cout << "4- MODIFICAR MASCOTA" << endl;
         interfaz.moverCursor(30, 21);
         cout << "5- ELIMINAR MASCOTA" << endl;
         interfaz.moverCursor(30, 22);
-        cout << "-------------------------------" << endl;
+        cout << "6- BUSCAR POR NOMBRE" << endl;
         interfaz.moverCursor(30, 23);
-        cout << "0- SALIR" << endl;
-        interfaz.moverCursor(30, 24);
         cout << "-------------------------------" << endl;
+        interfaz.moverCursor(30, 24);
+        cout << "0- SALIR" << endl;
         interfaz.moverCursor(30, 25);
+        cout << "-------------------------------" << endl;
+        interfaz.moverCursor(30, 26);
         cout << "Opcion: ";
-        interfaz.moverCursor(38, 25);
+        interfaz.moverCursor(38, 26);
         opcion = entrada::leerOpcion();
 
         switch (opcion) {
@@ -366,11 +398,15 @@ void MascotaManager::menu() {
                 break;
             case 4:
                 consola::limpiarPantalla();
-                modificarFechaNacimiento();
+                modificarMascota();
                 break;
             case 5:
                 consola::limpiarPantalla();
                 eliminarMascota();
+                break;
+            case 6:
+                consola::limpiarPantalla();
+                buscarPorNombre();
                 break;
             case 0:
                 consola::limpiarPantalla();
@@ -379,7 +415,7 @@ break;
                 consola::limpiarPantalla();
                 break;
         }
-        if (opcion >= 1 && opcion <= 5) {
+        if (opcion >= 1 && opcion <= 6) {
             consola::pausar();
         }
     } while (opcion != 0);

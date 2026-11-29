@@ -95,3 +95,19 @@ bool ConsultasArchivo::eliminar(int numeroTurno){
     }
     return false;
 }
+int ConsultasArchivo::turnoSuperpuesto(int legajo, Fecha fecha, Hora hora, int turnoExcluido){
+    int cantidad = getCantidadRegistros();
+
+    for (int i = 0; i < cantidad; i++) {
+        Consultas turno = leer(i);
+        Hora horaTurno = turno.getFechaHora().hetHora();
+
+        if (turno.getEstado() && turno.getNumeroTurno() != turnoExcluido
+            && turno.getLegajoVeterinarioAsignado() == legajo
+            && turno.getFechaHora().getFecha() == fecha
+            && horaTurno.getHora() == hora.getHora() && horaTurno.getMinuto() == hora.getMinuto()) {
+            return turno.getNumeroTurno();
+        }
+    }
+    return 0;
+}

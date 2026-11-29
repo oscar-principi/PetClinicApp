@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#include <vector>
 #include "Consola.h"
 #include "Splash.h"
 #include "rlutil.h"
@@ -79,18 +80,18 @@ namespace {
     }
 
     bool animar() {
-        // Arranca lo más abajo que permita la ventana.
-        int abajo = min(max(rlutil::trows() - ALTO_PATITA, 25), 32);
-        int salto = (abajo - Y_LOGO) / 4;
+        // Una huella cada 6 renglones, desde lo más abajo que permita la ventana.
+        int abajo = min(max(rlutil::trows() - ALTO_PATITA, 25), 31);
+        int total = 1 + (abajo - Y_LOGO) / ALTO_PATITA;
 
-        // Pie derecho, pie izquierdo... por el centro y terminando en el logo.
-        const Paso pasos[] = {
-            {50, abajo},
-            {36, abajo - salto},
-            {46, abajo - 2 * salto},
-            {26, abajo - 3 * salto},
-            {X_LOGO, Y_LOGO}};
-        const int TOTAL = 5;
+        // Suben por la izquierda, por debajo de la patita del logo,
+        // alternando apenas pie derecho y pie izquierdo. La última es la del logo.
+        vector<Paso> pasos;
+        for (int restantes = total - 1; restantes >= 0; restantes--) {
+            int desvio = restantes == 0 ? 0 : (restantes % 2 ? 3 : -3);
+            pasos.push_back({X_LOGO + desvio, Y_LOGO + restantes * ALTO_PATITA});
+        }
+        const int TOTAL = static_cast<int>(pasos.size());
 
         for (int i = 0; i < TOTAL; i++) {
             if (i > 0) {

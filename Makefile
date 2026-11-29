@@ -4,7 +4,7 @@ SRC := $(wildcard PetClinicApp/*.cpp)
 HDR := $(wildcard PetClinicApp/*.h)
 BIN := build/petclinic
 
-.PHONY: all run ventana datos clean
+.PHONY: all run ventana datos icono clean
 
 all: $(BIN)
 
@@ -25,6 +25,10 @@ datos:
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -IPetClinicApp -o build/generar_datos tools/generar_datos.cpp $(filter-out PetClinicApp/main.cpp,$(SRC))
 	cd PetClinicApp && ../build/generar_datos
+
+# Acceso directo en el menú y el escritorio de Lubuntu
+icono: $(BIN)
+	sh tools/crear_icono.sh
 
 clean:
 	rm -f $(BIN) build/generar_datos

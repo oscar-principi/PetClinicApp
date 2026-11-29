@@ -14,4 +14,6 @@ public:
     bool isExist(int numeroTurno);
     int buscar(int numeroTurno);
     bool eliminar(int numeroTurno);
+    // Numero del turno activo que ocupa a ese veterinario en ese momento, o 0.
+    int turnoSuperpuesto(int legajo, Fecha fecha, Hora hora, int turnoExcluido = 0);
 };

@@ -1,3 +1,5 @@
+#include "Edicion.h"
+#include "Texto.h"
 #include "Entrada.h"
 #include "Tabla.h"
 #include <vector>
@@ -39,6 +41,52 @@ namespace {
         interfaz.moverCursor(1, fila + 6);   // debajo del dibujo
         cout << std::flush;
     }
+
+    void mostrarFichas(vector<Cliente>& lista, const string& titulo) {
+        int total = lista.size();
+        int paginas = (total + tabla::FICHAS_POR_PAGINA - 1) / tabla::FICHAS_POR_PAGINA;
+
+        for (int i = 0; i < total; i++) {
+            int posicion = i % tabla::FICHAS_POR_PAGINA;
+            if (posicion == 0) {
+                if (i > 0 && !tabla::seguirFichas()) {
+                    return;
+                }
+                tabla::encabezadoFichas(titulo, i / tabla::FICHAS_POR_PAGINA + 1, paginas);
+            }
+            ficha(lista[i], tabla::FILA_PRIMERA_FICHA + posicion * tabla::ALTO_FICHA);
+        }
+        Interfaz().moverCursor(1, tabla::FILA_PRIMERA_FICHA + ((total - 1) % tabla::FICHAS_POR_PAGINA + 1) * tabla::ALTO_FICHA);
+        cout << endl << "  Total: " << total << endl;
+    }
+}
+
+void ClienteManager::buscarPorNombre() {
+    cout << endl << "  Nombre o parte del nombre (0 para cancelar): ";
+    string buscado;
+    try {
+        buscado = entrada::leerTexto(19);
+    } catch (const entrada::Cancelado&) {
+        return;
+    }
+
+    ClienteArchivo archivo;
+    vector<Cliente> encontrados;
+    int cantidad = archivo.getCantidadRegistros();
+
+    for (int i = 0; i < cantidad; i++) {
+        Cliente registro = archivo.leer(i);
+        if (registro.getEstado() && texto::contiene(registro.getNombre(), buscado)) {
+            encontrados.push_back(registro);
+        }
+    }
+
+    if (encontrados.empty()) {
+        cout << endl << "  No se encontraron coincidencias." << endl;
+        return;
+    }
+
+    mostrarFichas(encontrados, "CLIENTES ENCONTRADOS");
 }
 
 void ClienteManager::menu() {
@@ -59,18 +107,20 @@ void ClienteManager::menu() {
         interfaz.moverCursor(30, 19);
         cout << "3- LISTAR TODOS LOS CLIENTES" << endl;
         interfaz.moverCursor(30, 20);
-        cout << "4- MODIFICAR DIRECCION" << endl;
+        cout << "4- MODIFICAR CLIENTE" << endl;
         interfaz.moverCursor(30, 21);
         cout << "5- ELIMINAR CLIENTE" << endl;
         interfaz.moverCursor(30, 22);
-        cout << "-------------------------------" << endl;
+        cout << "6- BUSCAR POR NOMBRE" << endl;
         interfaz.moverCursor(30, 23);
-        cout << "0- SALIR" << endl;
-        interfaz.moverCursor(30, 24);
         cout << "-------------------------------" << endl;
+        interfaz.moverCursor(30, 24);
+        cout << "0- SALIR" << endl;
         interfaz.moverCursor(30, 25);
+        cout << "-------------------------------" << endl;
+        interfaz.moverCursor(30, 26);
         cout << "Opcion: ";
-        interfaz.moverCursor(38, 25);
+        interfaz.moverCursor(38, 26);
         opcion = entrada::leerOpcion();
 
         switch (opcion) {
@@ -88,11 +138,15 @@ void ClienteManager::menu() {
                 break;
             case 4:
                 consola::limpiarPantalla();
-                modificarDireccionCliente();
+                modificarCliente();
                 break;
             case 5:
                 consola::limpiarPantalla();
                 eliminarCliente();
+                break;
+            case 6:
+                consola::limpiarPantalla();
+                buscarPorNombre();
                 break;
             case 0:
                 consola::limpiarPantalla();
@@ -101,7 +155,7 @@ break;
                 consola::limpiarPantalla();
                 break;
         }
-        if (opcion >= 1 && opcion <= 5) {
+        if (opcion >= 1 && opcion <= 6) {
             consola::pausar();
         }
     } while (opcion != 0);
@@ -121,7 +175,13 @@ void ClienteManager::cargarCliente() {
     cout << "Numero de Cliente: " << numeroCliente << endl;
 
     Persona persona;
-    persona.cargar();
+    try {
+        persona.cargar();
+    } catch (const entrada::Cancelado&) {
+        interfaz.moverCursor(30, 26);
+        cout << "Carga cancelada." << endl;
+        return;
+    }
 
     Cliente cliente(numeroCliente, persona.getNombre(), persona.getTelefono(), persona.getEmail(), persona.getDireccion(), persona.getEstado());
 
@@ -174,21 +234,7 @@ void ClienteManager::listarClientes() {
         return;
     }
 
-    int total = activos.size();
-    int paginas = (total + tabla::FICHAS_POR_PAGINA - 1) / tabla::FICHAS_POR_PAGINA;
-
-    for (int i = 0; i < total; i++) {
-        int posicion = i % tabla::FICHAS_POR_PAGINA;
-        if (posicion == 0) {
-            if (i > 0 && !tabla::seguirFichas()) {
-                return;
-            }
-            tabla::encabezadoFichas("LISTADO DE CLIENTES", i / tabla::FICHAS_POR_PAGINA + 1, paginas);
-        }
-        ficha(activos[i], tabla::FILA_PRIMERA_FICHA + posicion * tabla::ALTO_FICHA);
-    }
-    Interfaz().moverCursor(1, tabla::FILA_PRIMERA_FICHA + ((total - 1) % tabla::FICHAS_POR_PAGINA + 1) * tabla::ALTO_FICHA);
-    cout << endl << "  Total: " << total << endl;
+    mostrarFichas(activos, "LISTADO DE CLIENTES");
 }
 
 void ClienteManager::mostrar(Cliente cliente){
@@ -243,48 +289,39 @@ void ClienteManager::eliminarCliente() {
     }
 }
 
-void ClienteManager::modificarDireccionCliente() {
-    Interfaz interfaz;
-    int numeroCliente, index;
-    Cliente cliente;
+void ClienteManager::modificarCliente() {
+    ClienteArchivo archivo;
 
-    cout << "Ingrese el numero de cliente que desea modificar: ";
-    numeroCliente = entrada::leerEntero();
+    cout << "    Numero de cliente a modificar (0 para cancelar): ";
+    int numeroCliente = entrada::leerEntero();
+    if (numeroCliente == 0) {
+        return;
+    }
 
-    ClienteArchivo clienteArchivo;
-    index = clienteArchivo.buscar(numeroCliente);
+    int index = archivo.buscar(numeroCliente);
+    if (index == -1 || !archivo.leer(index).getEstado()) {
+        cout << "    El cliente no existe." << endl;
+        return;
+    }
 
-    if (index != -1) {
-        cliente = clienteArchivo.leer(index);
-        mostrar(cliente);
+    Cliente cliente = archivo.leer(index);
+    edicion::encabezado("MODIFICAR CLIENTE " + to_string(numeroCliente));
 
-        interfaz.moverCursor(30, 28);
-        cout << " Desea modificar la direccion? [1-SI] || [0-NO]: ";
-        int confirmacion;
-        confirmacion = entrada::leerSiNo();
+    try {
+        cliente.setNombre(edicion::texto("Nombre", cliente.getNombre(), 19));
+        cliente.setTelefono(edicion::texto("Telefono", cliente.getTelefono(), 19));
+        cliente.setEmail(edicion::texto("Email", cliente.getEmail(), 29));
+        cliente.setDireccion(edicion::texto("Direccion", cliente.getDireccion(), 39));
+    } catch (const entrada::Cancelado&) {
+        cout << "    Modificacion cancelada." << endl;
+        return;
+    }
 
-        if (confirmacion == 1) {
-            string nuevaDireccion;
-            interfaz.moverCursor(30, 29);
-            cout << "Ingrese la nueva direccion: ";
-            nuevaDireccion = entrada::leerTexto(39);
-
-            cliente.setDireccion(nuevaDireccion);
-
-            if (clienteArchivo.guardar(index, cliente)) {
-                interfaz.moverCursor(30, 30);
-                cout << "¡La direccion se modifico correctamente!" << endl;
-            } else {
-                interfaz.moverCursor(30, 30);
-                cout << "No se pudo modificar la direccion..." << endl;
-            }
-
-        } else {
-            interfaz.moverCursor(30, 30);
-            cout << "No se modifico la direccion." << endl;
-        }
+    if (!edicion::confirmarGuardado()) {
+        cout << "    No se guardaron los cambios." << endl;
+    } else if (archivo.guardar(index, cliente)) {
+        cout << "    Cliente modificado correctamente!" << endl;
     } else {
-        interfaz.moverCursor(30, 30);
-        cout << "El cliente no existe." << endl;
+        cout << "    No se pudo modificar el cliente." << endl;
     }
 }

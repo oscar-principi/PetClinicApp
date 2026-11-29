@@ -2,7 +2,7 @@
 
 class ReporteArchivo{
 public:
-    float totalFacturadoMensual(int mes);
-    void veterinarioConMasAtenciones(int mes);
+    float totalFacturadoMensual(int mes, int anio);
+    void veterinarioConMasAtenciones(int mes, int anio);
     void duenioDeCadaMascota();
 };
