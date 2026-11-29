@@ -1,4 +1,6 @@
+#include "Entrada.h"
 #include <iostream>
+#include "Consola.h"
 #include "Configuracion.h"
 #include "Mascota.h"
 #include "Cliente.h"
@@ -6,29 +8,77 @@
 #include "Consultas.h"
 using namespace std;
 
-void Configuracion::copiaSeguridadMascotaBK(){
-    FILE* ptrMascotas;
-    FILE* ptrMascotasBK;
-    Mascota mascota;
+namespace {
+    // El .bak se abre recién cuando el .dat existe, para no vaciarlo en vano.
+    template <typename T>
+    void copiarSeguridad(const char* archivo, const char* archivoBK){
+        FILE* ptr = fopen(archivo, "rb");
 
-    ptrMascotas = fopen("mascotas.dat", "rb");
-    ptrMascotasBK = fopen("mascotas.bak", "wb");
-
-    if(ptrMascotas == nullptr || ptrMascotasBK == nullptr){
-        cout<<"No se pudo abrir el archivo: mascotas.dat || mascotas.bak"<<endl;
-    }
-    else{
-
-        while(fread(&mascota, sizeof(Mascota), 1, ptrMascotas)){
-            fwrite(&mascota, sizeof(Mascota), 1, ptrMascotasBK);
+        if(ptr == nullptr){
+            cout<<"No se pudo abrir el archivo: "<<archivo<<endl;
+            consola::pausar();
+            return;
         }
 
-         cout<<"BackUp del archivo mascotas.dat realizado con exito!"<<endl<<endl;
-    }
-    fclose(ptrMascotas);
-    fclose(ptrMascotasBK);
+        FILE* ptrBK = fopen(archivoBK, "wb");
 
-    system("pause");
+        if(ptrBK == nullptr){
+            cout<<"No se pudo abrir el archivo: "<<archivoBK<<endl;
+        }
+        else{
+            T registro;
+            while(fread(&registro, sizeof(T), 1, ptr)){
+                fwrite(&registro, sizeof(T), 1, ptrBK);
+            }
+            fclose(ptrBK);
+            cout<<"BackUp del archivo "<<archivo<<" realizado con exito!"<<endl<<endl;
+        }
+
+        fclose(ptr);
+
+        consola::pausar();
+    }
+
+    // Pregunta antes de tocar el archivo de destino: abrirlo en "wb" lo vacía.
+    template <typename T>
+    void restaurarCopia(const char* archivoBK, const char* archivo){
+        FILE* ptrBK = fopen(archivoBK, "rb");
+
+        if(ptrBK == nullptr){
+            cout<<"No se pudo abrir el archivo: "<<archivoBK<<endl;
+            consola::pausar();
+            return;
+        }
+
+        int opcion = 0;
+        cout<<"Esta seguro que desea restaurar la copia de seguridad "<<archivoBK<<"? 1-Si || 0-No"<<endl;
+        cout<<"Opcion: ";
+        opcion = entrada::leerOpcion();
+
+        if(opcion == 1){
+            FILE* ptr = fopen(archivo, "wb");
+
+            if(ptr == nullptr){
+                cout<<"No se pudo abrir el archivo: "<<archivo<<endl;
+            }
+            else{
+                T registro;
+                while(fread(&registro, sizeof(T), 1, ptrBK)){
+                    fwrite(&registro, sizeof(T), 1, ptr);
+                }
+                fclose(ptr);
+                cout<<"Restauracion del archivo "<<archivo<<" realizada con exito!"<<endl<<endl;
+            }
+        }
+
+        fclose(ptrBK);
+
+        consola::pausar();
+    }
+}
+
+void Configuracion::copiaSeguridadMascotaBK(){
+    copiarSeguridad<Mascota>("mascotas.dat", "mascotas.bak");
 }
 void Configuracion::listarCopiaSeguridadMascotaBK(){
     FILE* ptrMascotasBK;
@@ -51,63 +101,18 @@ void Configuracion::listarCopiaSeguridadMascotaBK(){
             cout<<"-----------------------------------"<<endl;
         }
     }
-    fclose(ptrMascotasBK);
+    if(ptrMascotasBK != nullptr){
+        fclose(ptrMascotasBK);
+    }
 
-    system("pause");
+    consola::pausar();
 }
 void Configuracion::restaurarArchivoMascotaBK(){
-    FILE* ptrMascotas;
-    FILE* ptrMascotasBK;
-    Mascota mascota;
-    int opcion;
-
-    ptrMascotas = fopen("mascotas.dat", "wb");
-    ptrMascotasBK = fopen("mascotas.bak", "rb");
-
-    if(ptrMascotas == nullptr || ptrMascotasBK == nullptr){
-        cout<<"No se pudo abrir el archivo: mascotas.dat || mascotas.bak"<<endl;
-    }
-    else{
-        cout<<"Esta seguro que desea restaurar la copia de seguridad mascotas.bak? 1-Si || 0-No"<<endl;
-        cout<<"Opcion: ";
-        cin>>opcion;
-        if(opcion == 1){
-            while(fread(&mascota, sizeof(Mascota), 1, ptrMascotasBK)){
-                fwrite(&mascota, sizeof(Mascota), 1, ptrMascotas);
-            }
-
-            cout<<"Restauracion del archivo mascotas.bk realizada con exito!"<<endl<<endl;
-        }
-    }
-    fclose(ptrMascotas);
-    fclose(ptrMascotasBK);
-
-    system("pause");
+    restaurarCopia<Mascota>("mascotas.bak", "mascotas.dat");
 }
 
 void Configuracion::copiaSeguridadClienteBK(){
-    FILE* ptrClientes;
-    FILE* ptrClientesBK;
-    Cliente cliente;
-
-    ptrClientes = fopen("clientes.dat", "rb");
-    ptrClientesBK = fopen("clientes.bak", "wb");
-
-    if(ptrClientes == nullptr || ptrClientesBK == nullptr){
-        cout<<"No se pudo abrir el archivo: clientes.dat || clientes.bak"<<endl;
-    }
-    else{
-
-        while(fread(&cliente, sizeof(Cliente), 1, ptrClientes)){
-            fwrite(&cliente, sizeof(Cliente), 1, ptrClientesBK);
-        }
-
-         cout<<"BackUp del archivo clientes.dat realizado con exito!"<<endl<<endl;
-    }
-    fclose(ptrClientes);
-    fclose(ptrClientesBK);
-
-    system("pause");
+    copiarSeguridad<Cliente>("clientes.dat", "clientes.bak");
 }
 void Configuracion::listarCopiaSeguridadClienteBK(){
     FILE* ptrClientesBK;
@@ -130,62 +135,18 @@ void Configuracion::listarCopiaSeguridadClienteBK(){
             cout << "-----------------------------------" << endl;
         }
     }
-    fclose(ptrClientesBK);
+    if(ptrClientesBK != nullptr){
+        fclose(ptrClientesBK);
+    }
 
-    system("pause");
+    consola::pausar();
 }
 void Configuracion::restaurarArchivoClienteBK(){
-    FILE* ptrClientes;
-    FILE* ptrClientesBK;
-    Cliente cliente;
-    int opcion;
-
-    ptrClientes = fopen("clientess.dat", "wb");
-    ptrClientesBK = fopen("clientes.bak", "rb");
-
-    if(ptrClientes == nullptr || ptrClientesBK == nullptr){
-        cout<<"No se pudo abrir el archivo: clientes.dat || clientes.bak"<<endl;
-    }
-    else{
-        cout<<"Esta seguro que desea restaurar la copia de seguridad clientes.bak? 1-Si || 0-No"<<endl;
-        cout<<"Opcion: ";
-        cin>>opcion;
-        if(opcion == 1){
-            while(fread(&cliente, sizeof(Cliente), 1, ptrClientesBK)){
-                fwrite(&cliente, sizeof(Cliente), 1, ptrClientes);
-            }
-            cout<<"Restauracion del archivo clientes.bk realizada con exito!"<<endl<<endl;
-        }
-    }
-    fclose(ptrClientes);
-    fclose(ptrClientesBK);
-
-    system("pause");
+    restaurarCopia<Cliente>("clientes.bak", "clientes.dat");
 }
 
 void Configuracion::copiaSeguridadVeterinarioBK(){
-    FILE* ptrVeterinarios;
-    FILE* ptrVeterinariosBK;
-    Veterinario veterinario;
-
-    ptrVeterinarios = fopen("veterinarios.dat", "rb");
-    ptrVeterinariosBK = fopen("veterinarios.bak", "wb");
-
-    if(ptrVeterinarios == nullptr || ptrVeterinariosBK == nullptr){
-        cout<<"No se pudo abrir el archivo: veterinarios.dat || veterinarios.bak"<<endl;
-    }
-    else{
-
-        while(fread(&veterinario, sizeof(Veterinario), 1, ptrVeterinarios)){
-            fwrite(&veterinario, sizeof(Veterinario), 1, ptrVeterinariosBK);
-        }
-
-         cout<<"BackUp del archivo veterinarios.dat realizado con exito!"<<endl<<endl;
-    }
-    fclose(ptrVeterinarios);
-    fclose(ptrVeterinariosBK);
-
-    system("pause");
+    copiarSeguridad<Veterinario>("veterinarios.dat", "veterinarios.bak");
 }
 void Configuracion::listarCopiaSeguridadVeterinarioBK(){
     FILE* ptrVeterinariosBK;
@@ -208,62 +169,18 @@ void Configuracion::listarCopiaSeguridadVeterinarioBK(){
             cout << "-----------------------------------" << endl;
         }
     }
-    fclose(ptrVeterinariosBK);
+    if(ptrVeterinariosBK != nullptr){
+        fclose(ptrVeterinariosBK);
+    }
 
-    system("pause");
+    consola::pausar();
 }
 void Configuracion::restaurarArchivoVeterinarioBK(){
-    FILE* ptrClientes;
-    FILE* ptrClientesBK;
-    Cliente cliente;
-    int opcion;
-
-    ptrClientes = fopen("clientess.dat", "wb");
-    ptrClientesBK = fopen("clientes.bak", "rb");
-
-    if(ptrClientes == nullptr || ptrClientesBK == nullptr){
-        cout<<"No se pudo abrir el archivo: clientes.dat || clientes.bak"<<endl;
-    }
-    else{
-        cout<<"Esta seguro que desea restaurar la copia de seguridad clientes.bak? 1-Si || 0-No"<<endl;
-        cout<<"Opcion: ";
-        cin>>opcion;
-        if(opcion == 1){
-            while(fread(&cliente, sizeof(Cliente), 1, ptrClientesBK)){
-                fwrite(&cliente, sizeof(Cliente), 1, ptrClientes);
-            }
-            cout<<"Restauracion del archivo clientes.bk realizada con exito!"<<endl<<endl;
-        }
-    }
-    fclose(ptrClientes);
-    fclose(ptrClientesBK);
-
-    system("pause");
+    restaurarCopia<Veterinario>("veterinarios.bak", "veterinarios.dat");
 }
 
 void Configuracion::copiaSeguridadConsultaBK(){
-    FILE* ptrConsultas;
-    FILE* ptrConsultasBK;
-    Consultas consulta;
-
-    ptrConsultas = fopen("consultas.dat", "rb");
-    ptrConsultasBK = fopen("consultas.bak", "wb");
-
-    if(ptrConsultas == nullptr || ptrConsultasBK == nullptr){
-        cout<<"No se pudo abrir el archivo: consultas.dat || consultas.bak"<<endl;
-    }
-    else{
-
-        while(fread(&consulta, sizeof(Consultas), 1, ptrConsultas)){
-            fwrite(&consulta, sizeof(Consultas), 1, ptrConsultasBK);
-        }
-
-         cout<<"BackUp del archivo consultas.dat realizado con exito!"<<endl<<endl;
-    }
-    fclose(ptrConsultas);
-    fclose(ptrConsultasBK);
-
-    system("pause");
+    copiarSeguridad<Consultas>("consultas.dat", "consultas.bak");
 }
 void Configuracion::listarCopiaSeguridadConsultaBK(){
     FILE* ptrConsultasBK;
@@ -287,35 +204,12 @@ void Configuracion::listarCopiaSeguridadConsultaBK(){
             cout << "-----------------------------------" << endl;
         }
     }
-    fclose(ptrConsultasBK);
+    if(ptrConsultasBK != nullptr){
+        fclose(ptrConsultasBK);
+    }
 
-    system("pause");
+    consola::pausar();
 }
 void Configuracion::restaurarArchivoConsultaBK(){
-    FILE* ptrConsultas;
-    FILE* ptrConsultasBK;
-    Consultas consulta;
-    int opcion;
-
-    ptrConsultas = fopen("consultas.dat", "wb");
-    ptrConsultasBK = fopen("consultas.bak", "rb");
-
-    if(ptrConsultas == nullptr || ptrConsultasBK == nullptr){
-        cout<<"No se pudo abrir el archivo: consultas.dat || consultas.bak"<<endl;
-    }
-    else{
-        cout<<"Esta seguro que desea restaurar la copia de seguridad consultas.bak? 1-Si || 0-No"<<endl;
-        cout<<"Opcion: ";
-        cin>>opcion;
-        if(opcion == 1){
-            while(fread(&consulta, sizeof(Consultas), 1, ptrConsultasBK)){
-                fwrite(&consulta, sizeof(Consultas), 1, ptrConsultas);
-            }
-            cout<<"Restauracion del archivo consultas.bk realizada con exito!"<<endl<<endl;
-        }
-    }
-    fclose(ptrConsultas);
-    fclose(ptrConsultasBK);
-
-    system("pause");
+    restaurarCopia<Consultas>("consultas.bak", "consultas.dat");
 }

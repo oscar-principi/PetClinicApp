@@ -9,7 +9,6 @@ private:
 public:
     void menu();
     Veterinario crearVeterinario();
-    void mostrar(Veterinario veterinario, int posY);
     void mostrar(Veterinario veterinario);
     void buscarVeterinario();
     void cargarVeterinario();

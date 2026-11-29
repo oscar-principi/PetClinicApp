@@ -1,19 +1,30 @@
+#include "Entrada.h"
 #include <iostream>
+#include "Consola.h"
 #include "Interfaz.h"
 #include "Reporte.h"
 #include "ReporteManager.h"
 #include "ReporteArchivo.h"
-#include "AppManager.h"
 
 using namespace std;
 
+namespace {
+    int pedirMes() {
+        int mes = entrada::leerEntero();
+        while (mes < 1 || mes > 12) {
+            cout << "    Ingrese un mes entre 1 y 12: ";
+            mes = entrada::leerEntero();
+        }
+        return mes;
+    }
+}
+
 void ReporteManager::menuReporte(){
     Interfaz interfaz;
-    AppManager app;
     int opcion;
 
     do {
-        system("cls");
+        consola::limpiarPantalla();
         interfaz.mostrarTitulo();
         interfaz.moverCursor(30, 15);
         cout << "-------------- MENU REPORTES ------------" << endl;
@@ -34,31 +45,31 @@ void ReporteManager::menuReporte(){
         interfaz.moverCursor(30, 23);
         cout << "Opcion: ";
         interfaz.moverCursor(38, 23);
-        cin >> opcion;
+        opcion = entrada::leerOpcion();
 
         switch (opcion) {
             case 1:
-                system("cls");
+                consola::limpiarPantalla();
                 Reporte1();
                 break;
             case 2:
-                system("cls");
+                consola::limpiarPantalla();
                 Reporte2();
                 break;
             case 3:
-                system("cls");
+                consola::limpiarPantalla();
                 Reporte3();
                 break;
             case 0:
-                system("cls");
-                app.menuPrincipal();
-                break;
+                consola::limpiarPantalla();
+break;
             default:
-                system("cls");
-                menuReporte();
+                consola::limpiarPantalla();
                 break;
         }
-        system("pause");
+        if (opcion >= 1 && opcion <= 3) {
+            consola::pausar();
+        }
     } while (opcion != 0);
 }
 
@@ -78,7 +89,7 @@ void ReporteManager::Reporte1(){
     cout << "-------------------------------------" << endl;
     interfaz.moverCursor(30, 18);
     cout << "Ingrese el mes que quiere consultar: ";
-    cin>>mes;
+    mes = pedirMes();
     interfaz.moverCursor(30, 19);
     cout<<reporte.getNombre()<< " || Mes: " << mes <<" || $"<<archReporte.totalFacturadoMensual(mes);
 }
@@ -94,10 +105,12 @@ void ReporteManager::Reporte2(){
     interfaz.moverCursor(30, 17);
     cout << "-------------------------------------------" << endl;
     interfaz.moverCursor(30, 18);
+    cout << "Ingrese el mes que quiere consultar: ";
+    int mes = pedirMes();
 
     ReporteArchivo archReporte;
 
-    archReporte.veterinarioConMasAtenciones();
+    archReporte.veterinarioConMasAtenciones(mes);
 }
 void ReporteManager::Reporte3(){
     ///DUEÑO DE CADA MASCOTA

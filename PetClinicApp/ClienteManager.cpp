@@ -1,4 +1,8 @@
+#include "Entrada.h"
+#include "Tabla.h"
+#include <vector>
 #include <iostream>
+#include "Consola.h"
 #include <cstdlib>
 #include <string>
 #include "Interfaz.h"
@@ -8,12 +12,41 @@
 
 using namespace std;
 
+namespace {
+    // Dibujo del cliente a la izquierda y los datos a la derecha.
+    void ficha(Cliente cliente, int fila) {
+        Interfaz interfaz;
+        interfaz.moverCursor(1, fila);
+        interfaz.interfazCliente();
+        interfaz.moverCursor(18, fila + 1);
+        cout << "N.";
+        interfaz.moverCursor(18, fila + 3);
+        cout << cliente.getNumeroCliente();
+        interfaz.moverCursor(24, fila + 1);
+        cout << "Nombre";
+        interfaz.moverCursor(24, fila + 3);
+        cout << cliente.getNombre();
+        interfaz.moverCursor(45, fila + 1);
+        cout << "Telefono";
+        interfaz.moverCursor(45, fila + 3);
+        cout << cliente.getTelefono();
+        interfaz.moverCursor(64, fila + 1);
+        cout << "Email";
+        interfaz.moverCursor(64, fila + 3);
+        cout << cliente.getEmail();
+        interfaz.moverCursor(24, fila + 5);
+        cout << "Direccion: " << cliente.getDireccion();
+        interfaz.moverCursor(1, fila + 6);   // debajo del dibujo
+        cout << std::flush;
+    }
+}
+
 void ClienteManager::menu() {
     int opcion;
     Interfaz interfaz;
 
     do {
-        system("cls");
+        consola::limpiarPantalla();
         interfaz.mostrarTitulo();
         interfaz.moverCursor(30, 15);
         cout << "--------- MENU CLIENTES -------" << endl;
@@ -38,38 +71,39 @@ void ClienteManager::menu() {
         interfaz.moverCursor(30, 25);
         cout << "Opcion: ";
         interfaz.moverCursor(38, 25);
-        cin >> opcion;
+        opcion = entrada::leerOpcion();
 
         switch (opcion) {
             case 1:
-                system("cls");
+                consola::limpiarPantalla();
                 cargarCliente();
                 break;
             case 2:
-                system("cls");
+                consola::limpiarPantalla();
                 buscarCliente();
                 break;
             case 3:
-                system("cls");
+                consola::limpiarPantalla();
                 listarClientes();
                 break;
             case 4:
-                system("cls");
+                consola::limpiarPantalla();
                 modificarDireccionCliente();
                 break;
             case 5:
-                system("cls");
+                consola::limpiarPantalla();
                 eliminarCliente();
                 break;
             case 0:
-                system("cls");
-                break;
+                consola::limpiarPantalla();
+break;
             default:
-                system("cls");
-                menu();
+                consola::limpiarPantalla();
                 break;
         }
-        interfaz.capturarTecla();
+        if (opcion >= 1 && opcion <= 5) {
+            consola::pausar();
+        }
     } while (opcion != 0);
 }
 void ClienteManager::cargarCliente() {
@@ -91,23 +125,21 @@ void ClienteManager::cargarCliente() {
 
     Cliente cliente(numeroCliente, persona.getNombre(), persona.getTelefono(), persona.getEmail(), persona.getDireccion(), persona.getEstado());
 
-
     if (clienteArchivo.guardar(cliente)) {
-        interfaz.moverCursor(30, 23);
+        interfaz.moverCursor(30, 26);
         cout << "Cliente guardado con exito!!" << endl;
     } else {
-        interfaz.moverCursor(30, 23);
+        interfaz.moverCursor(30, 26);
         cout << "No se pudo guardar el cliente :(" << endl;
     }
 }
-
 
 void ClienteManager::buscarCliente() {
     int index, numero;
     Cliente cliente;
 
     cout << "Ingrese el numero de cliente a buscar: ";
-    cin >> numero;
+    numero = entrada::leerEntero();
 
     ClienteArchivo clienteArchivo;
 
@@ -126,88 +158,49 @@ void ClienteManager::buscarCliente() {
 }
 
 void ClienteManager::listarClientes() {
-    ClienteArchivo clienteArchivo;
-    int cantidad = clienteArchivo.getCantidadRegistros();
-    int posY = 3;
+    ClienteArchivo archivo;
+    vector<Cliente> activos;
+    int cantidad = archivo.getCantidadRegistros();
 
     for (int i = 0; i < cantidad; i++) {
-        Cliente cliente = clienteArchivo.leer(i);
-        mostrar(cliente, posY);
-        posY += 8;
+        Cliente registro = archivo.leer(i);
+        if (registro.getEstado()) {
+            activos.push_back(registro);
+        }
     }
+
+    if (activos.empty()) {
+        cout << endl << "  No hay registros para mostrar." << endl;
+        return;
+    }
+
+    int total = activos.size();
+    int paginas = (total + tabla::FICHAS_POR_PAGINA - 1) / tabla::FICHAS_POR_PAGINA;
+
+    for (int i = 0; i < total; i++) {
+        int posicion = i % tabla::FICHAS_POR_PAGINA;
+        if (posicion == 0) {
+            if (i > 0 && !tabla::seguirFichas()) {
+                return;
+            }
+            tabla::encabezadoFichas("LISTADO DE CLIENTES", i / tabla::FICHAS_POR_PAGINA + 1, paginas);
+        }
+        ficha(activos[i], tabla::FILA_PRIMERA_FICHA + posicion * tabla::ALTO_FICHA);
+    }
+    Interfaz().moverCursor(1, tabla::FILA_PRIMERA_FICHA + ((total - 1) % tabla::FICHAS_POR_PAGINA + 1) * tabla::ALTO_FICHA);
+    cout << endl << "  Total: " << total << endl;
 }
 
-void ClienteManager::mostrar(Cliente cliente, int posY) {
+void ClienteManager::mostrar(Cliente cliente){
     Interfaz interfaz;
-    if (cliente.getEstado()) {
-        interfaz.moverCursor(1, posY++);
-        interfaz.interfazCliente();
-        interfaz.moverCursor(14, posY);
-        cout << "N. Cliente";
-        interfaz.moverCursor(18, posY+=2);
-        cout << cliente.getNumeroCliente() << endl;
-        interfaz.moverCursor(28, posY-=2);
-        cout << "Nombre";
-        interfaz.moverCursor(25, posY+=2);
-        cout << cliente.getNombre() << endl;
-        interfaz.moverCursor(40, posY-=2);
-        cout << "Telefono";
-        interfaz.moverCursor(40, posY+=2);
-        cout << cliente.getTelefono() << endl;
-        interfaz.moverCursor(57, posY-=2);
-        cout << "Email";
-        interfaz.moverCursor(53, posY+=2);
-        cout << cliente.getEmail() << endl;
-        interfaz.moverCursor(80, posY-=2);
-        cout << "Direccion";
-        interfaz.moverCursor(77, posY+=2);
-        cout << cliente.getDireccion() << endl;
-        interfaz.moverCursor(95, posY-=2);
-        cout << "Estado";
-        interfaz.moverCursor(95, posY+=2);
-        cout << (cliente.getEstado() ? "Activo" : "Inactivo") << endl;
+    int posY = 20;
 
-    } else {
-    }
-}
-
-void ClienteManager::mostrar(Cliente cliente) {
-    Interfaz interfaz;
-    int posY =20;
     if (cliente.getEstado()) {
         interfaz.mostrarTitulo();
-        interfaz.moverCursor(1, posY++);
-        interfaz.interfazCliente();
-        interfaz.moverCursor(14, posY);
-        cout << "N. Cliente";
-        interfaz.moverCursor(18, posY+=2);
-        cout << cliente.getNumeroCliente() << endl;
-        interfaz.moverCursor(28, posY-=2);
-        cout << "Nombre";
-        interfaz.moverCursor(25, posY+=2);
-        cout << cliente.getNombre() << endl;
-        interfaz.moverCursor(40, posY-=2);
-        cout << "Telefono";
-        interfaz.moverCursor(40, posY+=2);
-        cout << cliente.getTelefono() << endl;
-        interfaz.moverCursor(57, posY-=2);
-        cout << "Email";
-        interfaz.moverCursor(53, posY+=2);
-        cout << cliente.getEmail() << endl;
-        interfaz.moverCursor(80, posY-=2);
-        cout << "Direccion";
-        interfaz.moverCursor(77, posY+=2);
-        cout << cliente.getDireccion() << endl;
-        interfaz.moverCursor(95, posY-=2);
-        cout << "Estado";
-        interfaz.moverCursor(95, posY+=2);
-        cout << (cliente.getEstado() ? "Activo" : "Inactivo") << endl;
-
+        ficha(cliente, posY);
     } else {
-        interfaz.mostrarTitulo();
         interfaz.moverCursor(30, posY);
         cout << "El cliente esta inactivo" << endl;
-        interfaz.capturarTecla();
     }
 }
 
@@ -216,7 +209,7 @@ void ClienteManager::eliminarCliente() {
     Interfaz interfaz;
 
     cout << "Ingrese numero de cliente que quiere eliminar: ";
-    cin >> numeroCliente;
+    numeroCliente = entrada::leerEntero();
 
     ClienteArchivo clienteArchivo;
 
@@ -230,7 +223,7 @@ void ClienteManager::eliminarCliente() {
 
         interfaz.moverCursor(30, 28);
         cout << " Esta seguro que quiere eliminar el cliente? [1-SI] || [0-NO] ";
-        cin >> eliminar;
+        eliminar = entrada::leerSiNo();
 
         if (eliminar) {
             if (clienteArchivo.eliminar(numeroCliente)) {
@@ -256,7 +249,7 @@ void ClienteManager::modificarDireccionCliente() {
     Cliente cliente;
 
     cout << "Ingrese el numero de cliente que desea modificar: ";
-    cin >> numeroCliente;
+    numeroCliente = entrada::leerEntero();
 
     ClienteArchivo clienteArchivo;
     index = clienteArchivo.buscar(numeroCliente);
@@ -268,14 +261,13 @@ void ClienteManager::modificarDireccionCliente() {
         interfaz.moverCursor(30, 28);
         cout << " Desea modificar la direccion? [1-SI] || [0-NO]: ";
         int confirmacion;
-        cin >> confirmacion;
+        confirmacion = entrada::leerSiNo();
 
         if (confirmacion == 1) {
             string nuevaDireccion;
-            cin.ignore();
             interfaz.moverCursor(30, 29);
             cout << "Ingrese la nueva direccion: ";
-            getline(cin, nuevaDireccion);
+            nuevaDireccion = entrada::leerTexto(39);
 
             cliente.setDireccion(nuevaDireccion);
 

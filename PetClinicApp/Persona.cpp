@@ -1,3 +1,4 @@
+#include "Entrada.h"
 #include <iostream>
 #include <string>
 #include <cstdlib>
@@ -73,29 +74,24 @@ void Persona::setEstado(bool estado) {
 
 
 void Persona::cargar() {
-    string nombre, telefono, email, direccion;
     Interfaz interfaz;
 
-    cin.ignore();
     interfaz.mostrarTitulo();
-    interfaz.moverCursor(30, 16);
-    cout << "Ingrese nombre: ";
-    getline(cin, nombre);
-    setNombre(nombre);
-
     interfaz.moverCursor(30, 17);
-    cout << "Ingrese telefono: ";
-    getline(cin, telefono);
-    setTelefono(telefono);
+    cout << "Ingrese nombre: ";
+    setNombre(entrada::leerTexto(sizeof(_nombre) - 1));
 
-    interfaz.moverCursor(30, 18);
-    cout << "Ingrese email: ";
-    getline(cin, email);
-    setEmail(email);
     interfaz.moverCursor(30, 19);
+    cout << "Ingrese telefono: ";
+    setTelefono(entrada::leerTexto(sizeof(_telefono) - 1));
+
+    interfaz.moverCursor(30, 21);
+    cout << "Ingrese email: ";
+    setEmail(entrada::leerTexto(sizeof(_email) - 1));
+
+    interfaz.moverCursor(30, 23);
     cout << "Ingrese direccion: ";
-    getline(cin, direccion);
-    setDireccion(direccion);
+    setDireccion(entrada::leerTexto(sizeof(_direccion) - 1));
 
     _estado = true;
 }

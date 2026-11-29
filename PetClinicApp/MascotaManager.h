@@ -11,7 +11,6 @@ public:
     void menu();
     Mascota crearMascota();
     void mostrar(Mascota mascota);
-    void mostrar(Mascota mascota, int posY);
     void buscarMascota();
     void cargarMascota();
     void listarMascotas();

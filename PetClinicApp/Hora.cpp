@@ -1,3 +1,4 @@
+#include "Entrada.h"
 #include <iostream>
 #include <string>
 #include "Interfaz.h"
@@ -15,7 +16,10 @@ Hora::Hora(){
 }
 
 string Hora::mostrarHora(){
-    return "Hora: " + to_string(_hora) + ":" + to_string(_minuto) + ":" + to_string(_segundo);
+    return " - Hora: " + textoCorto();
+}
+string Hora::textoCorto(){
+    return (_hora < 10 ? "0" : "") + to_string(_hora) + (_minuto < 10 ? ":0" : ":") + to_string(_minuto);
 }
 
 
@@ -32,26 +36,15 @@ bool Hora::esHoraValida(int hora, int minutos, int segundos){
     return true;
 }
 bool Hora::cargarHora(){
-    int hora, minutos, segundos;
-    Interfaz interfaz;
-    int posX = 30;
-    int posY = 24;
+    cout << "    Hora (0 a 23): ";
+    int hora = entrada::leerEntero();
+    cout << "    Minuto: ";
+    int minutos = entrada::leerEntero();
 
-    cout<<"Hora: ";
-    cin>>hora;
-    interfaz.moverCursor(posX,posY);
-    cout<<"Minuto: ";
-    interfaz.moverCursor(36,posY++);
-    cin>>minutos;
-    interfaz.moverCursor(posX,posY);
-    cout<<"Segundo: ";
-    interfaz.moverCursor(36,posY);
-    cin>>segundos;
-
-    if(esHoraValida(hora, minutos, segundos)){
+    if(esHoraValida(hora, minutos, 0)){
         _hora = hora;
         _minuto = minutos;
-        _segundo = segundos;
+        _segundo = 0;
         return true;
     }
     return false;

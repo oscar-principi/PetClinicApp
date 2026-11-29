@@ -1,9 +1,16 @@
+#include "Entrada.h"
 #include <iostream>
 #include <string>
 #include "Fecha.h"
 #include "Interfaz.h"
 
 using namespace std;
+
+namespace {
+    string dosCifras(int numero){
+        return (numero < 10 ? "0" : "") + to_string(numero);
+    }
+}
 
 Fecha::Fecha(int dia, int mes, int anio){
     if(esFechaValida(dia, mes, anio)){
@@ -26,23 +33,14 @@ Fecha::Fecha() {
     _anio = fechaActual->tm_year + 1900;
 }
 bool Fecha::cargarFecha(){
-    int dia, mes, anio;
-    Interfaz interfaz;
-    int posX = 30;
-    int posY = 24;
+    cout << "    Dia: ";
+    int dia = entrada::leerEntero();
+    cout << "    Mes: ";
+    int mes = entrada::leerEntero();
+    cout << "    Anio: ";
+    int anio = entrada::leerEntero();
 
-
-    cout<<"Dia: ";
-    cin>>dia;
-    interfaz.moverCursor(posX,posY);
-    cout<<"Mes: ";
-    interfaz.moverCursor(36,posY++);
-    cin>>mes;
-    interfaz.moverCursor(posX,posY);
-    cout<<"Anio: ";
-    interfaz.moverCursor(36,posY);
-    cin>>anio;
-    if(esFechaValida(dia, mes, anio)){
+    if(anio >= 1900 && anio <= 2100 && esFechaValida(dia, mes, anio)){
         _dia = dia;
         _mes = mes;
         _anio = anio;
@@ -51,7 +49,10 @@ bool Fecha::cargarFecha(){
     return false;
 }
 string Fecha::mostrarFecha(){
-    return "Fecha: " + to_string(_dia) + "/" + to_string(_mes) + "/" + to_string(_anio);
+    return "Fecha: " + texto();
+}
+string Fecha::texto(){
+    return dosCifras(_dia) + "/" + dosCifras(_mes) + "/" + to_string(_anio);
 }
 bool Fecha::esFechaValida(int dia, int mes, int anio) {
     int diasPorMes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -72,6 +73,12 @@ bool Fecha::esBisiesto(int anio){
         return true;
     }
     return false;
+}
+bool Fecha::esPosteriorAHoy(){
+    Fecha hoy;
+    if(_anio != hoy._anio) return _anio > hoy._anio;
+    if(_mes != hoy._mes) return _mes > hoy._mes;
+    return _dia > hoy._dia;
 }
 bool Fecha::operator==(Fecha fecha){
     if(_dia == fecha.getDia() && _mes == fecha.getMes() &&  _anio == fecha.getAnio()){

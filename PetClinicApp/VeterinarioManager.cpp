@@ -1,4 +1,8 @@
+#include "Entrada.h"
+#include "Tabla.h"
+#include <vector>
 #include <iostream>
+#include "Consola.h"
 #include <cstdlib>
 #include <string>
 #include <cstring>
@@ -32,10 +36,10 @@ void VeterinarioManager::cargarVeterinario() {
     Veterinario veterinario(legajo, persona.getNombre(), persona.getTelefono(), persona.getEmail(), persona.getDireccion(), fechaHora, persona.getEstado());
 
     if (veterinarioArchivo.guardar(veterinario)) {
-        interfaz.moverCursor(30, 23);
+        interfaz.moverCursor(30, 26);
         cout << "Veterinario guardado con exito!" << endl;
     } else {
-        interfaz.moverCursor(30, 23);
+        interfaz.moverCursor(30, 26);
         cout << "No se pudo guardar el veterinario." << endl;
     }
 }
@@ -49,7 +53,7 @@ void VeterinarioManager::buscarVeterinario() {
     interfaz.moverCursor(30, 16);
 
     cout << "Ingrese el legajo del veterinario a buscar: ";
-    cin >> legajo;
+    legajo = entrada::leerEntero();
 
     VeterinarioArchivo veterinarioArchivo;
 
@@ -70,53 +74,36 @@ void VeterinarioManager::buscarVeterinario() {
 }
 
 void VeterinarioManager::listarVeterinarios() {
-    Interfaz interfaz;
-    VeterinarioArchivo veterinarioArchivo;
-    int cantidad = veterinarioArchivo.getCantidadRegistros();
-    int posY = 3;
+    VeterinarioArchivo archivo;
+    vector<Veterinario> activos;
+    int cantidad = archivo.getCantidadRegistros();
 
     for (int i = 0; i < cantidad; i++) {
-        Veterinario veterinario = veterinarioArchivo.leer(i);
-        mostrar(veterinario, posY);
-        posY += 8;
-    }
-}
-
-void VeterinarioManager::mostrar(Veterinario veterinario, int posY) {
-    Interfaz interfaz;
-
-    if (veterinario.getEstado()) {
-
-        interfaz.moverCursor(4, posY);
-        cout << "Legajo";
-        interfaz.moverCursor(8, posY += 2);
-        cout << veterinario.getLegajo() << endl;
-        interfaz.moverCursor(14, posY -= 2);
-        cout << "Nombre";
-        interfaz.moverCursor(11, posY += 2);
-        cout << veterinario.getNombre() << endl;
-        interfaz.moverCursor(30, posY -= 2);
-        cout << "Telefono";
-        interfaz.moverCursor(32, posY += 2);
-        cout << veterinario.getTelefono() << endl;
-        interfaz.moverCursor(47, posY -= 2);
-        cout << "Email";
-        interfaz.moverCursor(43, posY += 2);
-        cout << veterinario.getEmail() << endl;
-        interfaz.moverCursor(70, posY -= 2);
-        cout << "Direccion";
-        interfaz.moverCursor(67, posY += 2);
-        cout << veterinario.getDireccion() << endl;
-        //interfaz.moverCursor(18, 8);
-        //cout << "Fecha y Hora";
-        //interfaz.moverCursor(77, 2);
-        //cout << veterinario.getFechaHora().mostrarFechaHora() << endl;
-        interfaz.moverCursor(88, posY -= 2);
-        cout << "Estado";
-        interfaz.moverCursor(88, posY += 2);
-        cout << (veterinario.getEstado() ? "Activo" : "Inactivo") << endl;
+        Veterinario registro = archivo.leer(i);
+        if (registro.getEstado()) {
+            activos.push_back(registro);
+        }
     }
 
+    if (activos.empty()) {
+        cout << endl << "  No hay registros para mostrar." << endl;
+        return;
+    }
+
+    int total = activos.size();
+    int paginas = (total + tabla::FILAS_POR_PAGINA - 1) / tabla::FILAS_POR_PAGINA;
+
+    for (int i = 0; i < total; i++) {
+        if (i % tabla::FILAS_POR_PAGINA == 0) {
+            if (i > 0) {
+                tabla::siguientePagina();
+            }
+            tabla::encabezado("LISTADO DE VETERINARIOS", tabla::columna("Legajo", 7) + tabla::columna("Nombre", 20) + tabla::columna("Telefono", 13) + tabla::columna("Email", 31) + tabla::columna("Direccion", 27), i / tabla::FILAS_POR_PAGINA + 1, paginas);
+        }
+        Veterinario& registro = activos[i];
+        cout << "  " << tabla::columna(to_string(registro.getLegajo()), 7) + tabla::columna(registro.getNombre(), 20) + tabla::columna(registro.getTelefono(), 13) + tabla::columna(registro.getEmail(), 31) + tabla::columna(registro.getDireccion(), 27) << endl;
+    }
+    cout << endl << "  Total: " << total << endl;
 }
 
 void VeterinarioManager::mostrar(Veterinario veterinario) {
@@ -167,7 +154,7 @@ void VeterinarioManager::eliminarVeterinario() {
     interfaz.moverCursor(30, 16);
 
     cout << "Ingrese el numero de legajo del veterinario que quiere eliminar: ";
-    cin >> legajo;
+    legajo = entrada::leerEntero();
 
     VeterinarioArchivo veterinarioArchivo;
 
@@ -181,7 +168,7 @@ void VeterinarioManager::eliminarVeterinario() {
 
         interfaz.moverCursor(30, 29);
         cout << "Esta seguro que quiere eliminar el veterinario? [1-SI] || [0-NO] ";
-        cin >> eliminar;
+        eliminar = entrada::leerSiNo();
 
         if (eliminar) {
             if (veterinarioArchivo.eliminar(legajo)) {
@@ -211,7 +198,7 @@ void VeterinarioManager::modificarTelefono() {
     interfaz.moverCursor(30, 16);
 
     cout << "Ingrese el legajo del veterinario que desea modificar: ";
-    cin >> legajo;
+    legajo = entrada::leerEntero();
 
     VeterinarioArchivo veterinarioArchivo;
     index = veterinarioArchivo.buscar(legajo);
@@ -223,30 +210,28 @@ void VeterinarioManager::modificarTelefono() {
         interfaz.moverCursor(30, 29);
         cout << "Desea modificar el Telefono? [1-SI] || [0-NO]: ";
         int confirmacion;
-        cin >> confirmacion;
+        confirmacion = entrada::leerSiNo();
 
         if (confirmacion == 1) {
             string telefono;
-            cin.ignore();
-
 
             interfaz.mostrarTitulo();
             interfaz.moverCursor(30, 30);
             cout << "Ingrese el nuevo telefono: ";
-            getline(cin, telefono);
+            telefono = entrada::leerTexto(19);
 
             veterinario.setTelefono(telefono);
 
             if (veterinarioArchivo.guardar(index, veterinario)) {
                 interfaz.moverCursor(30, 32);
-                cout << " El Legajo se modifico correctamente!" << endl;
+                cout << " El telefono se modifico correctamente!" << endl;
             } else {
                 interfaz.moverCursor(30, 32);
-                cout << "No se pudo modificar el legajo." << endl;
+                cout << "No se pudo modificar el telefono." << endl;
             }
         } else {
             interfaz.moverCursor(30, 32);
-            cout << "No se modifico el legajo." << endl;
+            cout << "No se modifico el telefono." << endl;
         }
     } else {
         interfaz.moverCursor(30, 32);
@@ -260,7 +245,7 @@ void VeterinarioManager::menu() {
     Interfaz interfaz;
 
     do {
-        system("cls");
+        consola::limpiarPantalla();
         interfaz.mostrarTitulo();
         interfaz.moverCursor(30, 15);
         cout << "------- MENU VETERINARIOS -------" << endl;
@@ -285,38 +270,39 @@ void VeterinarioManager::menu() {
         interfaz.moverCursor(30, 25);
         cout << "Opcion: ";
         interfaz.moverCursor(38, 25);
-        cin >> opcion;
+        opcion = entrada::leerOpcion();
 
         switch (opcion) {
             case 1:
-                system("cls");
+                consola::limpiarPantalla();
                 cargarVeterinario();
                 break;
             case 2:
-                system("cls");
+                consola::limpiarPantalla();
                 buscarVeterinario();
                 break;
             case 3:
-                system("cls");
+                consola::limpiarPantalla();
                 listarVeterinarios();
                 break;
             case 4:
-                system("cls");
+                consola::limpiarPantalla();
                 modificarTelefono();
                 break;
             case 5:
-                system("cls");
+                consola::limpiarPantalla();
                 eliminarVeterinario();
                 break;
             case 0:
-                system("cls");
+                consola::limpiarPantalla();
 
-                break;
+break;
             default:
-                system("cls");
-                menu();
+                consola::limpiarPantalla();
                 break;
         }
-        interfaz.capturarTecla();
+        if (opcion >= 1 && opcion <= 5) {
+            consola::pausar();
+        }
     } while (opcion != 0);
 }

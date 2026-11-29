@@ -1,9 +1,44 @@
+#include "Entrada.h"
+#include "MascotaArchivo.h"
+#include "VeterinarioArchivo.h"
+#include <string>
+#include "Tabla.h"
+#include <vector>
 #include <iostream>
+#include "Consola.h"
 #include "Interfaz.h"
 #include "ConsultasManager.h"
 #include "ConsultasArchivo.h"
 
 using namespace std;
+
+namespace {
+    // Devuelven el numero de un registro existente y activo, o 0 si se cancela.
+    template <typename Archivo>
+    int pedirRegistro(const char* pregunta, const char* error) {
+        Archivo archivo;
+        while (true) {
+            cout << "    " << pregunta << " (0 para cancelar): ";
+            int numero = entrada::leerEntero();
+            if (numero == 0) {
+                return 0;
+            }
+            int indice = archivo.buscar(numero);
+            if (indice >= 0 && archivo.leer(indice).getEstado()) {
+                return numero;
+            }
+            cout << "    " << error << endl;
+        }
+    }
+
+    int pedirVeterinario() {
+        return pedirRegistro<VeterinarioArchivo>("Legajo del veterinario", "No hay un veterinario activo con ese legajo.");
+    }
+
+    int pedirMascota() {
+        return pedirRegistro<MascotaArchivo>("Numero de mascota", "No hay una mascota activa con ese numero.");
+    }
+}
 
 void ConsultasManager::menu(){
     Interfaz interfaz;
@@ -11,7 +46,7 @@ void ConsultasManager::menu(){
     int opcion;
 
     do {
-        system("cls");
+        consola::limpiarPantalla();
         interfaz.mostrarTitulo();
         interfaz.moverCursor(30, 15);
         cout << "--------- MENU TURNOS --------" << endl;
@@ -36,38 +71,39 @@ void ConsultasManager::menu(){
         interfaz.moverCursor(30, 25);
         cout << "Opcion: ";
         interfaz.moverCursor(38, 25);
-        cin >> opcion;
+        opcion = entrada::leerOpcion();
 
         switch (opcion) {
             case 1:
-                system("cls");
+                consola::limpiarPantalla();
                 cargarTurno();
                 break;
             case 2:
-                system("cls");
+                consola::limpiarPantalla();
                 buscarTurno();
                 break;
             case 3:
-                system("cls");
+                consola::limpiarPantalla();
                 listarTurnos();
                 break;
             case 4:
-                system("cls");
+                consola::limpiarPantalla();
                 modificarVeterinarioAsignado();
                 break;
             case 5:
-                system("cls");
+                consola::limpiarPantalla();
                 eliminarTurno();
                 break;
             case 0:
-                system("cls");
-                break;
+                consola::limpiarPantalla();
+break;
             default:
-                system("cls");
-                menu();
+                consola::limpiarPantalla();
                 break;
         }
-        system("pause");
+        if (opcion >= 1 && opcion <= 5) {
+            consola::pausar();
+        }
     } while (opcion != 0);
 }
 void ConsultasManager::mostrar(Consultas turno){
@@ -94,7 +130,7 @@ void ConsultasManager::mostrar(Consultas turno){
         cout << "-------------------------------" << endl;
     } else {
         interfaz.moverCursor(30, 16);
-        cout << "El cliente no esta registrado." << endl;
+        cout << "El turno no esta registrado." << endl;
     }
 }
 void ConsultasManager::buscarTurno(){
@@ -106,7 +142,7 @@ void ConsultasManager::buscarTurno(){
     interfaz.mostrarTitulo();
 
     cout << "Ingrese el numero de turno a buscar: ";
-    cin >> numero;
+    numero = entrada::leerEntero();
 
     ConsultasArchivo turnoArchivo;
 
@@ -125,75 +161,97 @@ void ConsultasManager::buscarTurno(){
 }
 void ConsultasManager::cargarTurno(){
     Interfaz interfaz;
+    ConsultasArchivo turnoArchivo;
+    Consultas turno;
 
-    int numeroTurno;
-    FechaHora fechaHoraTurno;
-    int legajoVeterinarioAsignado;
-    int mascotaInvolucrada;
-    string diagnosticoTratamiento;
-    float importe;
-    bool estado = true;
+    int numeroTurno = turnoArchivo.getCantidadRegistros() + 1;   // numeracion automatica
 
     interfaz.mostrarTitulo();
-    int X=30;
-
-    Consultas turno;
-    ConsultasArchivo turnoArchivo;
-
-    int cantidadRegistros = turnoArchivo.getCantidadRegistros();// Asignacion automatica del numero de cliente
-    numeroTurno = cantidadRegistros + 1;
-
-    interfaz.moverCursor(X, 16);
-    cout << "Numero de Turno: " << numeroTurno << endl;
+    interfaz.moverCursor(1, 16);
+    cout << "    Numero de Turno: " << numeroTurno << endl << endl;
     turno.setNumeroTurno(numeroTurno);
 
-    interfaz.moverCursor(X, 16);
-    cout << "Fecha del Turno: "<< endl;
-    fechaHoraTurno.cargarFechaHora();
+    Fecha fecha;
+    cout << "    Fecha del turno" << endl;
+    while (!fecha.cargarFecha()) {
+        cout << "    Fecha invalida. Intente de nuevo." << endl;
+    }
+
+    Hora hora;
+    while (!hora.cargarHora()) {
+        cout << "    Hora invalida. Intente de nuevo." << endl;
+    }
+
+    FechaHora fechaHoraTurno;
+    fechaHoraTurno.setFecha(fecha);
+    fechaHoraTurno.setHora(hora);
     turno.setFechaHora(fechaHoraTurno);
 
-    cout<<"Legajo veterinario asignado: ";
-    cin>>legajoVeterinarioAsignado;
-    turno.setLegajoVeterinarioAsignado(legajoVeterinarioAsignado);
+    int legajo = pedirVeterinario();
+    if (legajo == 0) {
+        cout << "    Carga cancelada." << endl;
+        return;
+    }
+    turno.setLegajoVeterinarioAsignado(legajo);
 
-    cout<<"Numero de mascota: ";
-    cin>>mascotaInvolucrada;
-    turno.setMascotaInvolucrada(mascotaInvolucrada);
+    int mascota = pedirMascota();
+    if (mascota == 0) {
+        cout << "    Carga cancelada." << endl;
+        return;
+    }
+    turno.setMascotaInvolucrada(mascota);
 
-    cin.ignore();
-    cout<<"Diagnostico y tratamiento: ";
-    getline(cin, diagnosticoTratamiento);
-    turno.setDiagnosticoTratamiento(diagnosticoTratamiento.c_str());
+    cout << "    Diagnostico y tratamiento: ";
+    turno.setDiagnosticoTratamiento(entrada::leerTexto(199).c_str());
 
-    cout<<"Importe de consulta: ";
-    cin>>importe;
-    turno.setImporte(importe);
+    cout << "    Importe de consulta: ";
+    turno.setImporte(entrada::leerImporte());
 
-
-
-    turno.setEstado(estado);
-
+    turno.setEstado(true);
 
     if (turnoArchivo.guardar(turno)) {
-        cout << "Turno guardado con exito!" << endl;
+        cout << endl << "    Turno guardado con exito!" << endl;
     } else {
-        cout << "No se pudo guardar el turno." << endl;
+        cout << endl << "    No se pudo guardar el turno." << endl;
     }
 }
-void ConsultasManager::listarTurnos(){
-    ConsultasArchivo turnoArchivo;
-    int cantidad = turnoArchivo.getCantidadRegistros();
+void ConsultasManager::listarTurnos() {
+    ConsultasArchivo archivo;
+    vector<Consultas> activos;
+    int cantidad = archivo.getCantidadRegistros();
 
     for (int i = 0; i < cantidad; i++) {
-        Consultas turno = turnoArchivo.leer(i);
-        mostrar(turno);
+        Consultas registro = archivo.leer(i);
+        if (registro.getEstado()) {
+            activos.push_back(registro);
+        }
     }
+
+    if (activos.empty()) {
+        cout << endl << "  No hay registros para mostrar." << endl;
+        return;
+    }
+
+    int total = activos.size();
+    int paginas = (total + tabla::FILAS_POR_PAGINA - 1) / tabla::FILAS_POR_PAGINA;
+
+    for (int i = 0; i < total; i++) {
+        if (i % tabla::FILAS_POR_PAGINA == 0) {
+            if (i > 0) {
+                tabla::siguientePagina();
+            }
+            tabla::encabezado("LISTADO DE TURNOS", tabla::columna("N.", 5) + tabla::columna("Fecha", 12) + tabla::columna("Hora", 7) + tabla::columna("Vet.", 6) + tabla::columna("Masc.", 7) + tabla::columna("Importe", 10) + tabla::columna("Diagnostico y tratamiento", 51), i / tabla::FILAS_POR_PAGINA + 1, paginas);
+        }
+        Consultas& registro = activos[i];
+        cout << "  " << tabla::columna(to_string(registro.getNumeroTurno()), 5) + tabla::columna(registro.getFechaHora().getFecha().texto(), 12) + tabla::columna(registro.getFechaHora().hetHora().textoCorto(), 7) + tabla::columna(to_string(registro.getLegajoVeterinarioAsignado()), 6) + tabla::columna(to_string(registro.getMascotaInvolucrada()), 7) + tabla::columna("$" + to_string(static_cast<int>(registro.getImporte())), 10) + tabla::columna(registro.getDiagnosticoTratamiento(), 51) << endl;
+    }
+    cout << endl << "  Total: " << total << endl;
 }
 void ConsultasManager::eliminarTurno(){
     int numeroTurno, index;
 
     cout << "Ingrese numero de turno que quiere eliminar: ";
-    cin >> numeroTurno;
+    numeroTurno = entrada::leerEntero();
 
     ConsultasArchivo turnoArchivo;
 
@@ -206,7 +264,7 @@ void ConsultasManager::eliminarTurno(){
         mostrar(turno);
 
         cout << " Esta seguro que quiere eliminar el turno? [1-SI] || [0-NO] ";
-        cin >> eliminar;
+        eliminar = entrada::leerSiNo();
 
         if (eliminar) {
             if (turnoArchivo.eliminar(numeroTurno)) {
@@ -227,7 +285,7 @@ void ConsultasManager::modificarVeterinarioAsignado(){
     ConsultasArchivo turnoArchivo;
 
     cout << "Ingrese el numero de turno que desea modificar: ";
-    cin >> numeroTurno;
+    numeroTurno = entrada::leerEntero();
 
     index = turnoArchivo.buscar(numeroTurno);
 
@@ -237,13 +295,16 @@ void ConsultasManager::modificarVeterinarioAsignado(){
 
         cout << " Desea modificar el veterinario asignado al turno? [1-SI] || [0-NO]: ";
         int confirmacion;
-        cin >> confirmacion;
+        confirmacion = entrada::leerSiNo();
 
         if (confirmacion == 1) {
             int nuevoLegajoVeterinario;
 
-            cout << "Ingrese el legajo del nuevo veterinario: ";
-            cin>>nuevoLegajoVeterinario;
+            nuevoLegajoVeterinario = pedirVeterinario();
+            if (nuevoLegajoVeterinario == 0) {
+                cout << "No se modifico el legajo." << endl;
+                return;
+            }
 
             turno.setLegajoVeterinarioAsignado(nuevoLegajoVeterinario);
 
